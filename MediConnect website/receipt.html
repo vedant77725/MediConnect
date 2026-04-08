@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Receipt – MediConnect</title>
+  <link rel="icon" href="assets/logo.png"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <link href="css/style.css" rel="stylesheet"/>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; }
+      .receipt-box { box-shadow: none; }
+    }
+  </style>
+</head>
+<body style="background:var(--bg-light);padding:30px 0;">
+
+<!-- NAVBAR (hide on print) -->
+<nav class="navbar navbar-expand-lg no-print">
+  <div class="container">
+    <a class="navbar-brand" href="index.html"><img src="assets/logo.png" alt="MediConnect"/></a>
+    <div class="d-flex gap-2">
+      <a href="dashboard.html" class="btn btn-outline-primary rounded-pill fw-bold px-3">
+        <i class="fas fa-th-large me-1"></i>Dashboard
+      </a>
+      <a href="index.html" class="btn btn-nav-login nav-link">
+        <i class="fas fa-home me-1"></i>Home
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <div class="receipt-box" id="receipt-content">
+    <div class="receipt-header">
+      <img src="assets/logo.png" alt="MediConnect" style="height:52px;margin-bottom:12px;"/>
+      <h4 class="fw-900 mb-1">PAYMENT RECEIPT</h4>
+      <p style="opacity:.85;margin:0;font-size:.9rem;">MediConnect Healthcare Services</p>
+      <p style="opacity:.7;margin:0;font-size:.8rem;">support@mediconnect.in | +91 99999 99999</p>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <div class="text-muted small fw-700">Receipt No.</div>
+        <strong id="r-receiptNo" style="font-size:1.1rem;color:var(--primary);">—</strong>
+      </div>
+      <div class="text-end">
+        <div class="text-muted small fw-700">Date</div>
+        <strong id="r-date">—</strong>
+      </div>
+    </div>
+
+    <!-- STATUS BADGE -->
+    <div class="text-center mb-4">
+      <div id="r-status-badge" style="display:inline-flex;align-items:center;gap:8px;padding:10px 24px;border-radius:50px;background:var(--secondary-light);color:var(--secondary-dark);font-weight:900;font-size:1rem;">
+        <i class="fas fa-check-circle"></i> Payment Successful
+      </div>
+    </div>
+
+    <div class="receipt-row">
+      <span class="label"><i class="fas fa-user me-2" style="color:var(--primary);"></i>Customer Name</span>
+      <span class="value" id="r-customer">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="label"><i class="fas fa-phone me-2" style="color:var(--primary);"></i>Phone</span>
+      <span class="value" id="r-phone">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="label"><i class="fas fa-stethoscope me-2" style="color:var(--primary);"></i>Service</span>
+      <span class="value" id="r-service">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="label"><i class="fas fa-user-md me-2" style="color:var(--primary);"></i>Details</span>
+      <span class="value" id="r-doctor" style="text-align:right;max-width:60%;">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="label"><i class="fas fa-tag me-2" style="color:var(--primary);"></i>Category</span>
+      <span class="value" id="r-spec">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="label"><i class="fas fa-calendar me-2" style="color:var(--primary);"></i>Date</span>
+      <span class="value" id="r-apptdate">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="label"><i class="fas fa-clock me-2" style="color:var(--primary);"></i>Time / Slot</span>
+      <span class="value" id="r-slot">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="label"><i class="fas fa-credit-card me-2" style="color:var(--primary);"></i>Payment Method</span>
+      <span class="value" id="r-payment">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="label"><i class="fas fa-hashtag me-2" style="color:var(--primary);"></i>Transaction ID</span>
+      <span class="value" id="r-txnId" style="font-family:monospace;color:var(--text-muted);">—</span>
+    </div>
+
+    <!-- GST Row -->
+    <div class="receipt-row">
+      <span class="label"><i class="fas fa-percent me-2" style="color:var(--primary);"></i>GST (18%)</span>
+      <span class="value" id="r-gst">—</span>
+    </div>
+
+    <div class="receipt-total">
+      <span><i class="fas fa-rupee-sign me-2"></i>Amount Paid</span>
+      <span id="r-amount" style="font-size:1.5rem;">—</span>
+    </div>
+
+    <div class="text-center mt-4 pt-3" style="border-top:2px dashed var(--border);">
+      <p class="text-muted small mb-1">Thank you for choosing <strong>MediConnect</strong>!</p>
+      <p class="text-muted small mb-0">For support: support@mediconnect.in | +91 99999 99999</p>
+      <p class="text-muted small mb-0">MG Road, Silchar, Assam – 788001</p>
+    </div>
+  </div>
+
+  <!-- ACTION BUTTONS -->
+  <div class="d-flex gap-3 justify-content-center mt-4 flex-wrap no-print">
+    <button class="btn-primary-mc" onclick="window.print()">
+      <i class="fas fa-print me-1"></i>Print Receipt
+    </button>
+    <button class="btn-secondary-mc" onclick="downloadReceipt()">
+      <i class="fas fa-download me-1"></i>Download PDF
+    </button>
+    <a href="dashboard.html" class="btn-outline-mc">
+      <i class="fas fa-th-large me-1"></i>View Dashboard
+    </a>
+    <a href="index.html" class="btn-outline-mc">
+      <i class="fas fa-home me-1"></i>Back to Home
+    </a>
+  </div>
+
+  <div class="text-center mt-4 no-print">
+    <p class="text-muted small">
+      <i class="fas fa-info-circle me-1"></i>
+      For automatic PDF download & WhatsApp delivery, integrate with <strong>Razorpay + EmailJS</strong> (free tiers available — see guide below).
+    </p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/receipt.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+</body>
+</html>

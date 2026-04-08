@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book Lab Tests – MediConnect</title>
+  <link rel="icon" href="assets/logo.png"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <link href="css/style.css" rel="stylesheet"/>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="index.html"><img src="assets/logo.png" alt="MediConnect"/></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>-
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="doctors.html">Doctors</a></li>
+        <li class="nav-item"><a class="nav-link" href="medicines.html">Medicines</a></li>
+        <li class="nav-item"><a class="nav-link active" href="tests.html">Tests</a></li>
+        <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+      </ul>
+      <div class="d-flex gap-2">
+        <a href="dashboard.html" id="nav-dashboard-btn" class="btn btn-outline-primary rounded-pill fw-bold px-3"><i class="fas fa-th-large me-1"></i>Dashboard</a>
+        <a href="login.html" id="nav-login-btn" class="btn btn-nav-login nav-link"><i class="fas fa-sign-in-alt me-1"></i>Login</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1><i class="fas fa-flask me-3"></i>Book Lab Tests</h1>
+    <p>Choose from 200+ tests. Home sample collection available.</p>
+    <div class="breadcrumb-mc">
+      <a href="index.html">Home</a><span>/</span><span class="active">Lab Tests</span>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div style="background:var(--white);border-bottom:1px solid var(--border);padding:18px 0;position:sticky;top:70px;z-index:100;box-shadow:var(--shadow);">
+  <div class="container">
+    <div class="row g-3 align-items-center">
+      <div class="col-md-4">
+        <input class="form-control-mc" id="test-search" placeholder="🔍 Search test (CBC, MRI, Thyroid...)" oninput="filterTests()"/>
+      </div>
+      <div class="col-md-3">
+        <select class="form-control-mc" id="test-category" onchange="filterTests()">
+          <option value="">All Categories</option>
+          <option>Blood Tests</option><option>Imaging</option><option>Full Body</option>
+          <option>Cardiac</option><option>Hormone</option><option>Urine</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select class="form-control-mc" id="test-city">
+          <option value="">Select City</option>
+          <option>Silchar</option><option>Guwahati</option><option>Delhi</option>
+          <option>Mumbai</option><option>Kolkata</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button class="btn-secondary-mc w-100 justify-content-center" onclick="filterTests()">
+          <i class="fas fa-search me-1"></i>Search
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="py-5" style="background:var(--bg-light);min-height:60vh;">
+  <div class="container">
+    <!-- HOME SAMPLE BANNER -->
+    <div class="mc-card mb-4 d-flex align-items-center gap-4 flex-wrap" style="border-left:5px solid var(--secondary);background:var(--secondary-light);">
+      <div style="font-size:2.5rem;">🏠</div>
+      <div>
+        <h5 class="fw-900 mb-1">Home Sample Collection Available!</h5>
+        <p class="text-muted mb-0">Our trained phlebotomists will collect samples from your home between 6 AM – 10 AM. Results within 24 hours.</p>
+      </div>
+      <button class="btn-secondary-mc ms-auto" onclick="showSuccessToast('Home collection request noted! Our team will call you.')">
+        <i class="fas fa-home me-1"></i>Book Home Collection
+      </button>
+    </div>
+
+    <div class="row g-4" id="tests-grid"></div>
+  </div>
+</section>
+
+<!-- BOOKING MODAL -->
+<div class="modal fade modal-mc" id="testBookingModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-flask me-2"></i>Book Lab Test</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div id="test-modal-info" class="mb-4"></div>
+        <div class="mb-3">
+          <label class="fw-700 mb-1">Your Name <span style="color:#dc2626">*</span></label>
+          <input class="form-control-mc" id="tb-name" placeholder="Full name"/>
+        </div>
+        <div class="mb-3">
+          <label class="fw-700 mb-1">Phone Number <span style="color:#dc2626">*</span></label>
+          <input class="form-control-mc" id="tb-phone" placeholder="+91 XXXXX XXXXX"/>
+        </div>
+        <div class="mb-3">
+          <label class="fw-700 mb-1">Select Date <span style="color:#dc2626">*</span></label>
+          <input type="date" class="form-control-mc" id="tb-date"/>
+        </div>
+        <div class="mb-3">
+          <label class="fw-700 mb-1">Collection Type</label>
+          <div class="d-flex gap-3">
+            <label style="cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;">
+              <input type="radio" name="collection" value="Home Collection" checked/> 🏠 Home Collection
+            </label>
+            <label style="cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;">
+              <input type="radio" name="collection" value="Visit Lab"/> 🏥 Visit Lab
+            </label>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="fw-700 mb-1">Payment Method</label>
+          <select class="form-control-mc" id="tb-payment">
+            <option>UPI (PhonePe / GPay / Paytm)</option>
+            <option>Debit / Credit Card</option>
+            <option>Net Banking</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline-mc" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-secondary-mc" onclick="confirmTestBooking()">
+          <i class="fas fa-check-circle me-1"></i>Confirm & Pay ₹<span id="test-modal-fee"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <img src="assets/logo.png" style="height:48px;" class="mb-3" alt="MediConnect"/>
+        <p style="color:rgba(255,255,255,.7);">India's trusted digital healthcare platform.</p>
+      </div>
+      <div class="col-md-4">
+        <h5>Navigation</h5>
+        <ul class="list-unstyled" style="line-height:2.2;">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="doctors.html">Book Doctor</a></li>
+          <li><a href="medicines.html">Order Medicines</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+     <div class="col-md-4">
+  <h5>Contact Us</h5>
+  <ul class="list-unstyled" style="line-height:2.2;">
+    <li><i class="fas fa-map-marker-alt me-2" style="color:var(--secondary);"></i>MG Road, Silchar, Assam – 788001</li>
+    
+    <li>
+      <a href="tel:+916000402613">
+        <i class="fas fa-phone me-2" style="color:var(--secondary);"></i>+91 6000402613
+      </a>
+    </li>
+    
+    <li>
+      <a href="/cdn-cgi/l/email-protection#135e76777a507c7d7d767067407a7f707b726153747e727a7f3d707c7e">
+        <i class="fas fa-envelope me-2" style="color:var(--secondary);"></i>
+        <span class="__cf_email__" data-cfemail="074a62636e44686969626473546e6b646f667547606a666e6b2964686a">[email&#160;protected]</span>
+      </a>
+    </li>
+    
+    <li><i class="fas fa-clock me-2" style="color:var(--secondary);"></i>24/7 Support Available</li>
+  </ul>
+</div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 MediConnect. All Rights Reserved.</div>
+</footer>
+
+<button class="emergency-btn" onclick="alert('Emergency: Call 108')">
+  <i class="fas fa-ambulance"></i> Emergency
+</button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+<script src="js/tests.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+</body>
+</html>

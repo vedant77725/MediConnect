@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login – MediConnect</title>
+  <link rel="icon" href="assets/logo.png"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <link href="css/style.css" rel="stylesheet"/>
+  <!-- Google Sign-In -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    .google-btn {
+      width:100%;border:2px solid #e2e8f0;border-radius:12px;padding:12px;
+      background:white;cursor:pointer;font-weight:700;font-size:.95rem;
+      display:flex;align-items:center;justify-content:center;gap:10px;
+      transition:all .2s;color:#1a1a2e;
+    }
+    .google-btn:hover { border-color:var(--primary); box-shadow:0 2px 12px rgba(0,87,184,.1); }
+    .divider { display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--text-muted);font-size:.85rem;font-weight:600; }
+    .divider::before,.divider::after { content:'';flex:1;height:1px;background:var(--border); }
+    .otp-input { letter-spacing:6px;font-size:1.4rem;text-align:center;font-weight:800; }
+  </style>
+</head>
+<body style="background:var(--bg-light);min-height:100vh;display:flex;flex-direction:column;">
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="index.html"><img src="assets/logo.png" alt="MediConnect"/></a>
+    <a href="index.html" class="btn btn-outline-primary rounded-pill fw-bold px-3">
+      <i class="fas fa-home me-1"></i>Back to Home
+    </a>
+  </div>
+</nav>
+
+<div class="container flex-fill d-flex align-items-center justify-content-center py-5">
+  <div style="width:100%;max-width:460px;">
+
+    <div class="mc-card p-0 overflow-hidden">
+      <!-- TAB SWITCHER -->
+      <div class="d-flex" style="background:var(--bg-light);">
+        <button id="tab-login-btn" onclick="switchTab('login')"
+          style="flex:1;padding:15px;border:none;font-weight:800;font-size:.95rem;background:var(--primary);color:white;cursor:pointer;transition:all .3s;">
+          <i class="fas fa-sign-in-alt me-2"></i>Login
+        </button>
+        <button id="tab-signup-btn" onclick="switchTab('signup')"
+          style="flex:1;padding:15px;border:none;font-weight:800;font-size:.95rem;background:transparent;color:var(--text-muted);cursor:pointer;transition:all .3s;">
+          <i class="fas fa-user-plus me-2"></i>Sign Up
+        </button>
+      </div>
+
+      <!-- ═══ LOGIN FORM ═══ -->
+      <div id="login-form" class="p-4">
+        <div class="text-center mb-4">
+          <img src="assets/logo.png" style="height:52px;" class="mb-2" alt=""/>
+          <h4 class="fw-900">Welcome Back!</h4>
+          <p class="text-muted small">Login to access your health dashboard</p>
+        </div>
+
+        <!-- Google Sign-In Button -->
+        <div id="google-signin-container" class="mb-3">
+          <button class="google-btn" onclick="googleSignIn()">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:20px;"/>
+            Continue with Google
+          </button>
+        </div>
+
+        <div class="divider">or login with email</div>
+
+        <div class="mb-3">
+          <label class="fw-700 mb-1 small">Phone / Email</label>
+          <input class="form-control-mc" id="login-id" placeholder="Enter phone or email"/>
+        </div>
+        <div class="mb-3">
+          <label class="fw-700 mb-1 small">Password</label>
+          <div style="position:relative;">
+            <input class="form-control-mc" type="password" id="login-pass" placeholder="Enter password" style="padding-right:44px;" onkeydown="if(event.key==='Enter')doLogin()"/>
+            <button type="button" onclick="togglePass('login-pass','eye1')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;">
+              <i class="fas fa-eye" id="eye1"></i>
+            </button>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <label style="cursor:pointer;font-weight:600;display:flex;align-items:center;gap:6px;font-size:.85rem;">
+            <input type="checkbox" id="remember-me"/> Remember me
+          </label>
+          <a href="#" style="color:var(--primary);font-weight:700;font-size:.85rem;">Forgot password?</a>
+        </div>
+        <div id="login-error" class="mb-3"></div>
+        <button class="btn-primary-mc w-100 justify-content-center" onclick="doLogin()" style="padding:13px;font-size:1rem;">
+          <i class="fas fa-sign-in-alt me-2"></i>Login
+        </button>
+      </div>
+
+      <!-- ═══ SIGNUP FORM ═══ -->
+      <div id="signup-form" class="p-4" style="display:none;">
+        <div class="text-center mb-4">
+          <img src="assets/logo.png" style="height:52px;" class="mb-2" alt=""/>
+          <h4 class="fw-900">Create Account</h4>
+          <p class="text-muted small">Join thousands of patients on MediConnect</p>
+        </div>
+
+        <!-- Google Sign-Up -->
+        <div class="mb-3">
+          <button class="google-btn" onclick="googleSignIn()">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:20px;"/>
+            Sign up with Google
+          </button>
+        </div>
+
+        <div class="divider">or sign up with email</div>
+
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="fw-700 mb-1 small">First Name *</label>
+            <input class="form-control-mc" id="su-first" placeholder="First name"/>
+          </div>
+          <div class="col-6">
+            <label class="fw-700 mb-1 small">Last Name *</label>
+            <input class="form-control-mc" id="su-last" placeholder="Last name"/>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="fw-700 mb-1 small">Phone Number *</label>
+          <input class="form-control-mc" id="su-phone" placeholder="+91 XXXXX XXXXX" type="tel"/>
+        </div>
+        <div class="mb-2">
+          <label class="fw-700 mb-1 small">Email *</label>
+          <input class="form-control-mc" id="su-email" placeholder="your@email.com" type="email"/>
+        </div>
+        <div class="mb-2">
+          <label class="fw-700 mb-1 small">Password * (min 8 chars)</label>
+          <div style="position:relative;">
+            <input class="form-control-mc" type="password" id="su-pass" placeholder="Create password" style="padding-right:44px;"/>
+            <button type="button" onclick="togglePass('su-pass','eye2')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;">
+              <i class="fas fa-eye" id="eye2"></i>
+            </button>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label style="cursor:pointer;font-weight:600;display:flex;align-items:flex-start;gap:8px;font-size:.85rem;">
+            <input type="checkbox" id="su-terms" style="margin-top:3px;"/>
+            I agree to the <a href="#" style="color:var(--primary);">Terms & Conditions</a>
+          </label>
+        </div>
+        <div id="signup-error" class="mb-3"></div>
+        <button class="btn-secondary-mc w-100 justify-content-center" onclick="doSignup()" style="padding:13px;font-size:1rem;">
+          <i class="fas fa-user-plus me-2"></i>Create Account
+        </button>
+      </div>
+    </div>
+
+    <!-- Google One-Tap container -->
+    <div id="g_id_onload"
+      data-client_id="616582154771-3a70o2ef696oaf8rklarhepfhm9l6eu1.apps.googleusercontent.com"
+      data-callback="handleGoogleCredential"
+      data-auto_prompt="false">
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/auth.js"></script>
+<script>
+// ── ADMIN CREDENTIALS (change to yours) ──
+const ADMIN_EMAIL = 'admin@mediconnect.in';
+const ADMIN_PASS  = 'admin@123';
+
+// ── Tab switch ──
+function switchTab(tab) {
+  document.getElementById('login-form').style.display  = tab === 'login'  ? 'block' : 'none';
+  document.getElementById('signup-form').style.display = tab === 'signup' ? 'block' : 'none';
+  document.getElementById('tab-login-btn').style.cssText  = `flex:1;padding:15px;border:none;font-weight:800;font-size:.95rem;cursor:pointer;transition:all .3s;background:${tab==='login'?'var(--primary)':'transparent'};color:${tab==='login'?'white':'var(--text-muted)'};`;
+  document.getElementById('tab-signup-btn').style.cssText = `flex:1;padding:15px;border:none;font-weight:800;font-size:.95rem;cursor:pointer;transition:all .3s;background:${tab==='signup'?'var(--primary)':'transparent'};color:${tab==='signup'?'white':'var(--text-muted)'};`;
+}
+
+function togglePass(id, eyeId) {
+  const input = document.getElementById(id);
+  const eye   = document.getElementById(eyeId);
+  input.type  = input.type === 'password' ? 'text' : 'password';
+  eye.className = input.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+}
+
+function showError(id, msg) {
+  document.getElementById(id).innerHTML = `<div class="alert-mc-error"><i class="fas fa-exclamation-circle me-2"></i>${msg}</div>`;
+}
+
+// ── Save user & redirect ──
+function loginSuccess(user) {
+  // Save using auth.js saveUser()
+  saveUser(user);
+
+  // Also save to mc_users list for admin
+  const users = JSON.parse(localStorage.getItem('mc_users') || '[]');
+  const idx = users.findIndex(u => u.email === user.email || u.phone === user.phone);
+  if (idx >= 0) users[idx] = { ...users[idx], ...user };
+  else users.unshift({ ...user, joined: new Date().toISOString() });
+  localStorage.setItem('mc_users', JSON.stringify(users));
+
+  // Log login for admin
+  const logins = JSON.parse(localStorage.getItem('mediconnect_login_log') || '[]');
+  logins.unshift({ name: user.name, phone: user.phone || user.email, time: new Date().toISOString() });
+  localStorage.setItem('mediconnect_login_log', JSON.stringify(logins));
+
+  // Go to where they came from, or dashboard
+  const returnUrl = localStorage.getItem('mc_return_url') || 'dashboard.html';
+  localStorage.removeItem('mc_return_url');
+  window.location.href = returnUrl;
+}
+
+// ── Email/Password Login ──
+function doLogin() {
+  const id   = document.getElementById('login-id').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if (!id || !pass) { showError('login-error','Please enter your email/phone and password.'); return; }
+
+  // Admin check
+  if (id === ADMIN_EMAIL && pass === ADMIN_PASS) {
+    localStorage.setItem('mc_admin', 'true');
+    saveUser({ name:'Admin', email: ADMIN_EMAIL, role:'admin' });
+    window.location.href = 'admin.html';
+    return;
+  }
+
+  // Look up in mc_users
+  const users = JSON.parse(localStorage.getItem('mc_users') || '[]');
+  const found = users.find(u => (u.email === id || u.phone === id) && u.password === pass);
+  if (!found) { showError('login-error','Incorrect email/phone or password. <a href="#" onclick="switchTab(\'signup\')">Sign up?</a>'); return; }
+
+  loginSuccess(found);
+}
+
+// ── Sign Up ──
+function doSignup() {
+  const first = document.getElementById('su-first').value.trim();
+  const last  = document.getElementById('su-last').value.trim();
+  const phone = document.getElementById('su-phone').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const pass  = document.getElementById('su-pass').value;
+  const terms = document.getElementById('su-terms').checked;
+
+  if (!first||!last||!phone||!email||!pass) { showError('signup-error','Please fill all required fields.'); return; }
+  if (!terms)        { showError('signup-error','Please accept the Terms & Conditions.'); return; }
+  if (pass.length<8) { showError('signup-error','Password must be at least 8 characters.'); return; }
+  if (!/^\d{10}$/.test(phone.replace(/\D/g,''))) { showError('signup-error','Enter a valid 10-digit phone number.'); return; }
+
+  // Check duplicate
+  const users = JSON.parse(localStorage.getItem('mc_users') || '[]');
+  if (users.find(u => u.email === email)) { showError('signup-error','This email is already registered. <a href="#" onclick="switchTab(\'login\')">Login?</a>'); return; }
+
+  const newUser = {
+    name: first + ' ' + last,
+    email, phone,
+    password: pass,          // in real app use hashing — for now stored as-is
+    joined: new Date().toISOString(),
+    role: 'patient'
+  };
+
+  loginSuccess(newUser);
+}
+
+// ── Google Sign-In ──
+function googleSignIn() {
+  if (typeof google === 'undefined' || !google.accounts) {
+    alert('Google Sign-In is loading... Please wait a moment and try again.');
+    return;
+  }
+  google.accounts.id.initialize({
+    client_id: '616582154771-3a70o2ef696oaf8rklarhepfhm9l6eu1.apps.googleusercontent.com',
+    callback: handleGoogleCredential,
+    auto_select: false,
+    cancel_on_tap_outside: true
+  });
+  google.accounts.id.prompt(function(notification) {
+    if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+      // Fallback: render button if one-tap not available
+      var container = document.getElementById('google-signin-container');
+      if (container) container.innerHTML = '';
+      google.accounts.id.renderButton(
+        document.getElementById('google-signin-container'),
+        { theme: 'outline', size: 'large', width: 380, text: 'continue_with' }
+      );
+    }
+  });
+}
+  google.accounts.id.initialize({
+    client_id: '616582154771-3a70o2ef696oaf8rklarhepfhm9l6eu1.apps.googleusercontent.com',
+    callback: handleGoogleCredential
+  });
+  google.accounts.id.prompt();
+
+
+// ── Handle Google credential response ──
+function handleGoogleCredential(response) {
+  // Decode the JWT token from Google
+  const payload = JSON.parse(atob(response.credential.split('.')[1]));
+  const user = {
+    name:    payload.name,
+    email:   payload.email,
+    phone:   '',
+    photo:   payload.picture,
+    role:    'patient',
+    googleId: payload.sub,
+    joined:  new Date().toISOString()
+  };
+  loginSuccess(user);
+}
+
+// ── If already logged in, skip login page ──
+document.addEventListener('DOMContentLoaded', () => {
+  if (isLoggedIn()) {
+    const returnUrl = localStorage.getItem('mc_return_url') || 'dashboard.html';
+    window.location.href = returnUrl;
+  }
+});
+</script>
+
+<!--
+  ═══════════════════════════════════════════════
+  HOW TO SET UP GOOGLE SIGN-IN (Free):
+  ═══════════════════════════════════════════════
+  1. Go to: console.cloud.google.com
+  2. Create a new project → name it "MediConnect"
+  3. Go to APIs & Services → Credentials
+  4. Click "Create Credentials" → OAuth 2.0 Client ID
+  5. Application type: Web application
+  6. Authorized origins: http://localhost or your domain
+  7. Copy the Client ID (looks like: XXXXXX.apps.googleusercontent.com)
+  8. Replace 616582154771-3a70o2ef696oaf8rklarhepfhm9l6eu1.apps.googleusercontent.com in this file (2 places)
+  9. Done! Google Sign-In will work.
+  ═══════════════════════════════════════════════
+-->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+</body>
+</html>

@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard – MediConnect</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    /* Bootstrap spacing utilities (me-1, me-2) polyfill */
+    .me-1{margin-right:.25rem!important}
+    .me-2{margin-right:.5rem!important}
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;display:flex;min-height:100vh}
+
+    /* ── Sidebar ── */
+    .sidebar{width:250px;background:#1e293b;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;box-shadow:4px 0 20px rgba(0,0,0,.3);overflow-y:auto}
+    .sidebar-logo{padding:22px 24px 18px;border-bottom:1px solid #334155}
+    .sidebar-logo h2{font-size:1.1rem;color:#38bdf8;font-weight:800}
+    .sidebar-logo p{font-size:.72rem;color:#64748b;margin-top:2px}
+    .nav-section{padding:12px 24px 4px;font-size:.7rem;color:#475569;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 24px;cursor:pointer;color:#94a3b8;transition:all .2s;font-size:.88rem;border-left:3px solid transparent}
+    .nav-item:hover,.nav-item.active{background:#0f172a;color:#38bdf8;border-left-color:#38bdf8}
+    .nav-item i{width:16px;text-align:center;font-size:.85rem}
+    .sidebar-footer{margin-top:auto;padding:16px 24px;border-top:1px solid #334155}
+    .btn-logout{width:100%;padding:9px;background:#ef4444;border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:.85rem}
+
+    /* ── Main ── */
+    .main{margin-left:250px;flex:1;padding:26px 30px;min-height:100vh}
+    .top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+    .top-bar h1{font-size:1.4rem;font-weight:800;color:#f1f5f9}
+    .admin-badge{background:#38bdf8;color:#0f172a;padding:4px 12px;border-radius:20px;font-size:.78rem;font-weight:700}
+
+    /* ── Stats ── */
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+    .stat-card{background:#1e293b;border-radius:12px;padding:18px 20px;border:1px solid #334155}
+    .stat-card .s-icon{font-size:1.3rem;margin-bottom:8px}
+    .stat-card .s-label{color:#64748b;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+    .stat-card .s-value{font-size:1.8rem;font-weight:800;margin:4px 0 2px}
+    .stat-card .s-sub{font-size:.75rem;color:#38bdf8}
+
+    /* ── Sections ── */
+    .section{display:none}
+    .section.active{display:block}
+
+    /* ── Card ── */
+    .card{background:#1e293b;border-radius:12px;border:1px solid #334155;overflow:hidden;margin-bottom:20px}
+    .card-header{padding:14px 18px;border-bottom:1px solid #334155;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+    .card-header h3{font-size:.92rem;font-weight:700;color:#e2e8f0}
+
+    /* ── Table ── */
+    table{width:100%;border-collapse:collapse}
+    th{background:#0f172a;color:#64748b;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;text-align:left;white-space:nowrap}
+    td{padding:10px 14px;border-bottom:1px solid #33415520;font-size:.85rem;color:#cbd5e1;vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:#0f172a30}
+
+    /* ── Badges ── */
+    .badge-pill{padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:600}
+    .badge-success{background:#16a34a22;color:#4ade80;border:1px solid #16a34a44}
+    .badge-pending{background:#ca8a0422;color:#fbbf24;border:1px solid #ca8a0444}
+    .badge-danger{background:#ef444422;color:#f87171;border:1px solid #ef444444}
+
+    /* ── Form elements ── */
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+    .form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+    .fg label{display:block;font-size:.78rem;font-weight:600;color:#94a3b8;margin-bottom:4px}
+    .fg input,.fg select,.fg textarea{width:100%;padding:8px 11px;background:#0f172a;border:1.5px solid #334155;border-radius:8px;color:#e2e8f0;font-size:.85rem;font-family:inherit}
+    .fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:#38bdf8}
+    .fg textarea{resize:vertical;min-height:60px}
+    .fg input[type=file]{padding:6px}
+
+    /* ── Buttons ── */
+    .btn-primary{padding:9px 20px;background:linear-gradient(90deg,#0ea5e9,#6366f1);border:none;border-radius:8px;color:#fff;font-weight:700;cursor:pointer;font-size:.85rem;display:inline-flex;align-items:center;gap:6px}
+    .btn-sm{padding:4px 10px;border-radius:6px;border:none;font-size:.75rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+    .btn-edit{background:#6366f122;color:#818cf8;border:1px solid #6366f144}
+    .btn-delete{background:#ef444422;color:#f87171;border:1px solid #ef444444}
+    .btn-view{background:#0ea5e922;color:#38bdf8;border:1px solid #0ea5e944}
+    .btn-cancel-sm{padding:8px 16px;background:transparent;border:1px solid #475569;border-radius:8px;color:#94a3b8;cursor:pointer;font-size:.85rem}
+
+    /* ── Search bar ── */
+    .search-bar{padding:7px 12px;background:#0f172a;border:1.5px solid #334155;border-radius:8px;color:#e2e8f0;font-size:.82rem}
+
+    /* ── Grid cards ── */
+    .item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+    .item-card{background:#0f172a;border-radius:10px;padding:14px;border:1px solid #334155;position:relative}
+    .item-avatar{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;margin:0 auto 10px;background:linear-gradient(135deg,#38bdf8,#6366f1);color:#fff;overflow:hidden}
+    .item-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+    .item-card h4{text-align:center;font-size:.86rem;color:#f1f5f9;margin-bottom:3px}
+    .item-card .sub{text-align:center;font-size:.74rem;color:#64748b}
+    .item-card .actions{display:flex;gap:6px;margin-top:10px;justify-content:center;flex-wrap:wrap}
+
+    /* ── Modal ── */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;align-items:center;justify-content:center;padding:20px}
+    .modal-overlay.open{display:flex}
+    .modal-box{background:#1e293b;border-radius:14px;padding:24px;width:100%;max-width:520px;border:1px solid #334155;max-height:90vh;overflow-y:auto}
+    .modal-box h3{font-size:1rem;font-weight:700;margin-bottom:18px;color:#f1f5f9}
+    .modal-actions{display:flex;gap:8px;margin-top:18px;justify-content:flex-end}
+
+    /* ── Empty ── */
+    .empty-state{text-align:center;padding:40px;color:#475569}
+    .empty-state i{font-size:2.5rem;display:block;margin-bottom:10px;opacity:.3}
+
+    /* ── Medicine price tag ── */
+    .price-tag{color:#4ade80;font-weight:700;font-size:.9rem}
+    .discount-tag{color:#fbbf24;font-size:.75rem}
+
+    /* ── Image preview ── */
+    .img-preview{width:60px;height:60px;border-radius:8px;object-fit:cover;border:1px solid #334155}
+  </style>
+</head>
+<body>
+
+<script>
+  if (localStorage.getItem('mc_admin') !== 'true') { window.location.href = 'login.html'; }
+</script>
+
+<!-- ════════ SIDEBAR ════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h2>⚕ MediConnect</h2>
+    <p>Master Admin Panel</p>
+  </div>
+
+  <div class="nav-section">Analytics</div>
+  <div class="nav-item active" onclick="show('overview',this)"><i class="fas fa-tachometer-alt"></i> Overview</div>
+
+  <div class="nav-section">Bookings</div>
+  <div class="nav-item" onclick="show('bookings',this)"><i class="fas fa-calendar-check"></i> Appointments</div>
+  <div class="nav-item" onclick="show('tests',this)"><i class="fas fa-flask"></i> Test Bookings</div>
+  <div class="nav-item" onclick="show('orders',this)"><i class="fas fa-pills"></i> Medicine Orders</div>
+  <div class="nav-item" onclick="show('prescriptions',this)"><i class="fas fa-file-medical"></i> Prescriptions</div>
+
+  <div class="nav-section">Users</div>
+  <div class="nav-item" onclick="show('users',this)"><i class="fas fa-users"></i> Users &amp; Logins</div>
+
+  <div class="nav-section">Manage Content</div>
+  <div class="nav-item" onclick="show('doctors',this)"><i class="fas fa-user-md"></i> Doctors</div>
+  <div class="nav-item" onclick="show('medicines',this)"><i class="fas fa-capsules"></i> Medicines</div>
+  <div class="nav-item" onclick="show('labtests',this)"><i class="fas fa-vial"></i> Lab Tests</div>
+
+  <div class="nav-section">Finance</div>
+  <div class="nav-item" onclick="show('receipts',this)"><i class="fas fa-receipt"></i> All Receipts</div>
+
+  <div class="nav-section">System</div>
+  <div class="nav-item" onclick="show('settings',this)"><i class="fas fa-cog"></i> Settings</div>
+  <div class="nav-item" onclick="show('doceditor',this)"><i class="fas fa-calendar-alt"></i> Doctor Schedules</div>
+
+  <div class="sidebar-footer">
+    <button class="btn-logout" onclick="adminLogout()"><i class="fas fa-sign-out-alt me-1"></i> Logout</button>
+  </div>
+</aside>
+
+<!-- ════════ MAIN ════════ -->
+<main class="main">
+  <div class="top-bar">
+    <h1 id="pageTitle">Overview</h1>
+    <span class="admin-badge"><i class="fas fa-crown me-1"></i> Admin</span>
+  </div>
+
+  <!-- ── OVERVIEW ── -->
+  <div class="section active" id="sec-overview">
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="card">
+      <div class="card-header"><h3>Recent Activity</h3></div>
+      <table><thead><tr><th>Time</th><th>Event</th><th>User</th><th>Status</th></tr></thead>
+      <tbody id="recentActivity"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ── APPOINTMENTS ── -->
+  <div class="section" id="sec-bookings">
+    <div class="card">
+      <div class="card-header">
+        <h3>All Appointment Bookings</h3>
+        <input class="search-bar" id="bookingSearch" placeholder="Search name / doctor…" oninput="renderBookings()" style="width:200px"/>
+      </div>
+      <table><thead><tr><th>#</th><th>Patient</th><th>Phone</th><th>Doctor</th><th>Date</th><th>Slot</th><th>Platform Fee</th><th>Doctor Fee</th><th>Txn ID</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="bookingsTable"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ── TEST BOOKINGS ── -->
+  <div class="section" id="sec-tests">
+    <div class="card">
+      <div class="card-header"><h3>Lab Test Bookings</h3></div>
+      <table><thead><tr><th>#</th><th>Patient</th><th>Phone</th><th>Test</th><th>Date</th><th>Collection</th><th>Amount</th><th>Txn ID</th><th>Status</th></tr></thead>
+      <tbody id="testsTable"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ── MEDICINE ORDERS ── -->
+  <div class="section" id="sec-orders">
+    <div class="card">
+      <div class="card-header"><h3>Medicine Orders</h3></div>
+      <table><thead><tr><th>#</th><th>Patient</th><th>Phone</th><th>Items</th><th>Total</th><th>Txn ID</th><th>Date</th></tr></thead>
+      <tbody id="ordersTable"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ── PRESCRIPTIONS ── -->
+  <div class="section" id="sec-prescriptions">
+    <div class="card">
+      <div class="card-header"><h3>Uploaded Prescriptions</h3></div>
+      <div style="padding:16px">
+        <div class="item-grid" id="prescGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── USERS ── -->
+  <div class="section" id="sec-users">
+    <div class="card">
+      <div class="card-header"><h3>Registered Users</h3></div>
+      <table><thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Email</th><th>Login Method</th><th>Password</th><th>Joined</th></tr></thead>
+      <tbody id="usersTable"></tbody></table>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Login History</h3></div>
+      <table><thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Time</th></tr></thead>
+      <tbody id="loginsTable"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ── MANAGE DOCTORS ── -->
+  <div class="section" id="sec-doctors">
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-header"><h3><i class="fas fa-plus me-1"></i> Add New Doctor</h3></div>
+      <div style="padding:18px">
+        <div class="form-row">
+          <div class="fg"><label>Full Name *</label><input type="text" id="dName" placeholder="Dr. Full Name"/></div>
+          <div class="fg"><label>Specialization *</label>
+            <select id="dSpec">
+              <option>Cardiologist</option><option>Dermatologist</option><option>Neurologist</option>
+              <option>Gynecologist</option><option>Pediatrician</option><option>Orthopedic</option>
+              <option>General Physician</option><option>Psychiatrist</option><option>ENT Specialist</option>
+              <option>Ophthalmologist</option><option>Dentist</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>City *</label><input type="text" id="dCity" placeholder="e.g. Silchar"/></div>
+          <div class="fg"><label>Experience (years)</label><input type="number" id="dExp" placeholder="10"/></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Consultation Fee (₹)</label><input type="number" id="dFee" placeholder="500"/></div>
+          <div class="fg"><label>Rating (1–5)</label><input type="number" id="dRating" step="0.1" min="1" max="5" placeholder="4.5"/></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Clinic / Hospital Name</label><input type="text" id="dClinic" placeholder="e.g. Apollo Clinic, Silchar"/></div>
+          <div class="fg"><label>Available Today?</label>
+            <select id="dAvail"><option value="true">Yes</option><option value="false">No</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Time Slots (comma separated)</label><input type="text" id="dSlots" placeholder="10:00 AM, 2:00 PM, 4:30 PM"/></div>
+          <div class="fg"><label>Profile Photo (optional)</label><input type="file" id="dPhoto" accept="image/*"/></div>
+        </div>
+        <button class="btn-primary" onclick="addDoctor()"><i class="fas fa-plus"></i> Add Doctor</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3>All Doctors (<span id="docCount">0</span>)</h3>
+        <input class="search-bar" id="docSearch" placeholder="Search doctors…" oninput="renderDoctors()" style="width:180px"/>
+      </div>
+      <div style="padding:16px"><div class="item-grid" id="doctorGrid"></div></div>
+    </div>
+  </div>
+
+  <!-- ── MANAGE MEDICINES ── -->
+  <div class="section" id="sec-medicines">
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-header"><h3><i class="fas fa-plus me-1"></i> Add New Medicine</h3></div>
+      <div style="padding:18px">
+        <div class="form-row">
+          <div class="fg"><label>Medicine Name *</label><input type="text" id="mName" placeholder="e.g. Paracetamol 500mg"/></div>
+          <div class="fg"><label>Brand / Company</label><input type="text" id="mBrand" placeholder="e.g. Cipla"/></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Category *</label>
+            <select id="mCategory">
+              <option>Antibiotics</option><option>Pain Relief</option><option>Vitamins</option>
+              <option>Diabetes</option><option>Blood Pressure</option><option>Digestive</option>
+              <option>Skin Care</option><option>Cold &amp; Flu</option><option>Heart Care</option>
+              <option>Supplements</option>
+            </select>
+          </div>
+          <div class="fg"><label>Price (₹) *</label><input type="number" id="mPrice" placeholder="49"/></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Discount (%)</label><input type="number" id="mDiscount" placeholder="10" min="0" max="90"/></div>
+          <div class="fg"><label>Stock (units)</label><input type="number" id="mStock" placeholder="100"/></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Description</label><textarea id="mDesc" placeholder="Short description of uses…"></textarea></div>
+          <div class="fg"><label>Product Photo (optional)</label><input type="file" id="mPhoto" accept="image/*"/></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Requires Prescription?</label>
+            <select id="mRx"><option value="false">No</option><option value="true">Yes (Rx)</option></select>
+          </div>
+          <div class="fg"><label>In Stock?</label>
+            <select id="mInStock"><option value="true">Yes</option><option value="false">No</option></select>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="addMedicine()"><i class="fas fa-plus"></i> Add Medicine</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3>All Medicines (<span id="medCount">0</span>)</h3>
+        <input class="search-bar" id="medSearch" placeholder="Search medicines…" oninput="renderMedicines()" style="width:180px"/>
+      </div>
+      <table>
+        <thead><tr><th>Photo</th><th>Name</th><th>Category</th><th>Price</th><th>Discount</th><th>Stock</th><th>Rx</th><th>Actions</th></tr></thead>
+        <tbody id="medicinesTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── MANAGE LAB TESTS ── -->
+  <div class="section" id="sec-labtests">
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-header"><h3><i class="fas fa-plus me-1"></i> Add New Lab Test</h3></div>
+      <div style="padding:18px">
+        <div class="form-row">
+          <div class="fg"><label>Test Name *</label><input type="text" id="ltName" placeholder="e.g. Complete Blood Count (CBC)"/></div>
+          <div class="fg"><label>Category *</label>
+            <select id="ltCategory">
+              <option>Blood Tests</option><option>Imaging</option><option>Full Body</option>
+              <option>Cardiac</option><option>Hormone</option><option>Urine</option><option>Thyroid</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Price (₹) *</label><input type="number" id="ltPrice" placeholder="299"/></div>
+          <div class="fg"><label>Discount (%)</label><input type="number" id="ltDiscount" placeholder="10"/></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Report Time</label><input type="text" id="ltReport" placeholder="e.g. 24 Hours"/></div>
+          <div class="fg"><label>Home Collection?</label>
+            <select id="ltHome"><option value="true">Yes</option><option value="false">No</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Description</label><textarea id="ltDesc" placeholder="What this test checks…"></textarea></div>
+          <div class="fg"><label>Test Icon / Photo (optional)</label><input type="file" id="ltPhoto" accept="image/*"/></div>
+        </div>
+        <button class="btn-primary" onclick="addLabTest()"><i class="fas fa-plus"></i> Add Lab Test</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3>All Lab Tests (<span id="ltCount">0</span>)</h3>
+        <input class="search-bar" id="ltSearch" placeholder="Search tests…" oninput="renderLabTests()" style="width:180px"/>
+      </div>
+      <table>
+        <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Discount</th><th>Report</th><th>Home?</th><th>Actions</th></tr></thead>
+        <tbody id="labTestsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── ALL RECEIPTS ── -->
+  <div class="section" id="sec-receipts">
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fas fa-receipt me-2"></i>All Receipts</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input class="search-bar" id="receiptSearch" placeholder="Search by name, txn ID…" oninput="renderReceipts()" style="width:200px"/>
+          <select class="search-bar" id="receiptFilter" onchange="renderReceipts()" style="width:150px;">
+            <option value="">All Services</option>
+            <option value="Doctor">Doctor Bookings</option>
+            <option value="Medicine">Medicine Orders</option>
+            <option value="Lab Test">Lab Tests</option>
+          </select>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Patient</th><th>Phone</th><th>Service</th><th>Details</th><th>Date</th><th>Amount Paid</th><th>Doctor Fee</th><th>Txn ID</th><th>Status</th></tr></thead>
+        <tbody id="receiptsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS ── -->
+  <div class="section" id="sec-settings">
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-header"><h3><i class="fas fa-cog me-2"></i>Global Platform Settings</h3></div>
+      <div style="padding:24px">
+        <div class="form-row">
+          <div class="fg">
+            <label>Default Platform Fee (₹) <span style="color:#64748b;font-size:.75rem;">— applies to all doctors unless overridden</span></label>
+            <input type="number" id="set-platform-fee" placeholder="59" min="0"/>
+          </div>
+          <div class="fg">
+            <label>Default Booking Note <span style="color:#64748b;font-size:.75rem;">— shown in booking modal</span></label>
+            <input type="text" id="set-platform-note" placeholder="Doctor fees have to be paid at the clinic."/>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="savePlatformSettings()"><i class="fas fa-save me-1"></i>Save</button>
+        <span id="settings-saved" style="color:#4ade80;font-weight:700;margin-left:12px;display:none;">✅ Saved!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PER-DOCTOR SCHEDULE EDITOR ── -->
+  <div class="section" id="sec-doceditor">
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fas fa-calendar-alt me-2"></i>Doctor Schedules &amp; Settings</h3>
+        <span style="color:#64748b;font-size:.82rem;">Click a doctor to edit their calendar, platform fee, and note</span>
+      </div>
+      <div style="padding:16px">
+        <div class="item-grid" id="docEditorGrid"></div>
+      </div>
+    </div>
+    <!-- Per-doctor editor panel -->
+    <div id="docEditorPanel" style="display:none;" class="card">
+      <div class="card-header">
+        <h3 id="docEditorTitle">Edit Doctor Schedule</h3>
+        <button class="btn-sm btn-cancel-sm" onclick="document.getElementById('docEditorPanel').style.display='none'">✕ Close</button>
+      </div>
+      <div style="padding:24px">
+        <div class="form-row" style="margin-bottom:16px">
+          <div class="fg">
+            <label>Platform Fee (₹) for this doctor</label>
+            <input type="number" id="de-fee" placeholder="59" min="0"/>
+          </div>
+          <div class="fg">
+            <label>Booking Note for this doctor</label>
+            <input type="text" id="de-note" placeholder="Doctor fees have to be paid at the clinic."/>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="saveDoctorFeeNote()" style="margin-bottom:20px;"><i class="fas fa-save me-1"></i>Save Fee &amp; Note</button>
+        <span id="de-saved" style="color:#4ade80;font-weight:700;margin-left:12px;display:none;">✅ Saved!</span>
+
+        <div style="margin-top:4px">
+          <label style="font-weight:700;color:#e2e8f0;display:block;margin-bottom:10px;"><i class="fas fa-calendar me-1" style="color:#38bdf8"></i>Availability Calendar — Click dates to toggle</label>
+          <div style="display:flex;gap:12px;margin-bottom:10px;font-size:.8rem;">
+            <span><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#22c55e;margin-right:4px;vertical-align:middle;"></span>Available</span>
+            <span><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#ef4444;margin-right:4px;vertical-align:middle;"></span>Unavailable</span>
+            <span><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#334155;margin-right:4px;border:1px solid #475569;vertical-align:middle;"></span>Default</span>
+          </div>
+          <div id="de-cal-nav" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <button onclick="deCalNav(-1)" class="btn-sm btn-view">&#8249; Prev</button>
+            <strong id="de-cal-title" style="color:#e2e8f0;">Month Year</strong>
+            <button onclick="deCalNav(1)" class="btn-sm btn-view">Next &#8250;</button>
+          </div>
+          <div id="de-calendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;"></div>
+          <div style="margin-top:12px;display:flex;gap:8px;">
+            <button class="btn-sm btn-view" onclick="deCalSave()"><i class="fas fa-save me-1"></i>Save Calendar</button>
+            <button class="btn-sm btn-cancel-sm" onclick="deCalReset()"><i class="fas fa-redo me-1"></i>Reset Month</button>
+          </div>
+          <span id="cal-saved" style="color:#4ade80;font-weight:700;font-size:.82rem;display:none;margin-left:8px;">✅ Saved!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ════ EDIT DOCTOR MODAL ════ -->
+<div class="modal-overlay" id="editDoctorModal">
+  <div class="modal-box">
+    <h3><i class="fas fa-user-md me-2"></i>Edit Doctor</h3>
+    <div class="form-row">
+      <div class="fg"><label>Full Name</label><input type="text" id="ed-name"/></div>
+      <div class="fg"><label>Specialization</label>
+        <select id="ed-spec">
+          <option>Cardiologist</option><option>Dermatologist</option><option>Neurologist</option>
+          <option>Gynecologist</option><option>Pediatrician</option><option>Orthopedic</option>
+          <option>General Physician</option><option>Psychiatrist</option><option>ENT Specialist</option>
+          <option>Ophthalmologist</option><option>Dentist</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>City</label><input type="text" id="ed-city"/></div>
+      <div class="fg"><label>Experience (yrs)</label><input type="number" id="ed-exp"/></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Fee (₹)</label><input type="number" id="ed-fee"/></div>
+      <div class="fg"><label>Rating</label><input type="number" id="ed-rating" step="0.1" min="1" max="5"/></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Clinic / Hospital Name</label><input type="text" id="ed-clinic"/></div>
+      <div class="fg"><label>Time Slots (comma separated)</label><input type="text" id="ed-slots"/></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Platform Fee (₹) <span style="color:#38bdf8;font-size:.72rem;">charged to patient online</span></label>
+        <input type="number" id="ed-platform-fee" placeholder="59"/>
+      </div>
+      <div class="fg"><label>General Availability</label>
+        <select id="ed-avail"><option value="true">Available</option><option value="false">Not Available</option></select>
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:12px;">
+      <label>Booking Note <span style="color:#64748b;font-size:.72rem;">shown to patient in booking modal</span></label>
+      <textarea id="ed-note" rows="2" placeholder="e.g. Doctor fees payable at clinic. Arrive 10 min early."></textarea>
+    </div>
+    <div class="fg" style="margin-bottom:14px;">
+      <label>Change Photo (optional)</label>
+      <input type="file" id="ed-photo" accept="image/*"/>
+    </div>
+
+    <!-- Per-doctor Date Availability Calendar (modal) -->
+    <div style="border-top:1px solid #334155;padding-top:16px;margin-top:4px;">
+      <label style="font-weight:700;color:#e2e8f0;margin-bottom:10px;display:block;">
+        <i class="fas fa-calendar-alt me-2" style="color:#38bdf8;"></i>Set Date Availability
+        <span style="color:#64748b;font-size:.72rem;font-weight:400;"> — click a date to toggle available / not available</span>
+      </label>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <button type="button" onclick="modalCalChange(-1)" style="background:#1e293b;border:1px solid #334155;color:#94a3b8;border-radius:8px;padding:4px 12px;cursor:pointer;">&#8249; Prev</button>
+        <strong id="modal-cal-title" style="color:#e2e8f0;font-size:.9rem;"></strong>
+        <button type="button" onclick="modalCalChange(1)" style="background:#1e293b;border:1px solid #334155;color:#94a3b8;border-radius:8px;padding:4px 12px;cursor:pointer;">Next &#8250;</button>
+      </div>
+      <div id="modal-cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;"></div>
+      <div style="display:flex;gap:16px;margin-top:10px;font-size:.75rem;color:#94a3b8;">
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#22c55e;margin-right:4px;"></span>Available</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ef4444;margin-right:4px;"></span>Not Available</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#334155;margin-right:4px;"></span>Default</span>
+      </div>
+    </div>
+
+    <div class="modal-actions" style="margin-top:18px;">
+      <button class="btn-cancel-sm" onclick="closeModal('editDoctorModal')">Cancel</button>
+      <button class="btn-primary" onclick="saveDoctor()"><i class="fas fa-save"></i> Save All Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ EDIT MEDICINE MODAL ════ -->
+<div class="modal-overlay" id="editMedModal">
+  <div class="modal-box">
+    <h3><i class="fas fa-capsules me-2"></i>Edit Medicine</h3>
+    <div class="form-row">
+      <div class="fg"><label>Name</label><input type="text" id="em-name"/></div>
+      <div class="fg"><label>Brand</label><input type="text" id="em-brand"/></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Category</label>
+        <select id="em-category">
+          <option>Antibiotics</option><option>Pain Relief</option><option>Vitamins</option>
+          <option>Diabetes</option><option>Blood Pressure</option><option>Digestive</option>
+          <option>Skin Care</option><option>Cold &amp; Flu</option><option>Heart Care</option><option>Supplements</option>
+        </select>
+      </div>
+      <div class="fg"><label>Price (₹)</label><input type="number" id="em-price"/></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Discount (%)</label><input type="number" id="em-discount"/></div>
+      <div class="fg"><label>Stock</label><input type="number" id="em-stock"/></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Requires Prescription?</label>
+        <select id="em-rx"><option value="false">No</option><option value="true">Yes (Rx)</option></select>
+      </div>
+      <div class="fg"><label>In Stock?</label>
+        <select id="em-instock"><option value="true">Yes</option><option value="false">No</option></select>
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:12px"><label>Description</label><textarea id="em-desc"></textarea></div>
+    <div class="fg"><label>Change Photo (optional)</label><input type="file" id="em-photo" accept="image/*"/></div>
+    <div class="modal-actions">
+      <button class="btn-cancel-sm" onclick="closeModal('editMedModal')">Cancel</button>
+      <button class="btn-primary" onclick="saveMedicine()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ EDIT LAB TEST MODAL ════ -->
+<div class="modal-overlay" id="editLtModal">
+  <div class="modal-box">
+    <h3><i class="fas fa-vial me-2"></i>Edit Lab Test</h3>
+    <div class="form-row">
+      <div class="fg"><label>Name</label><input type="text" id="elt-name"/></div>
+      <div class="fg"><label>Category</label>
+        <select id="elt-category">
+          <option>Blood Tests</option><option>Imaging</option><option>Full Body</option>
+          <option>Cardiac</option><option>Hormone</option><option>Urine</option><option>Thyroid</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Price (₹)</label><input type="number" id="elt-price"/></div>
+      <div class="fg"><label>Discount (%)</label><input type="number" id="elt-discount"/></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Report Time</label><input type="text" id="elt-report"/></div>
+      <div class="fg"><label>Home Collection?</label>
+        <select id="elt-home"><option value="true">Yes</option><option value="false">No</option></select>
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:12px"><label>Description</label><textarea id="elt-desc"></textarea></div>
+    <div class="fg"><label>Change Photo (optional)</label><input type="file" id="elt-photo" accept="image/*"/></div>
+    <div class="modal-actions">
+      <button class="btn-cancel-sm" onclick="closeModal('editLtModal')">Cancel</button>
+      <button class="btn-primary" onclick="saveLabTest()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════════
+const ls     = key => JSON.parse(localStorage.getItem(key) || '[]');
+const lsSave = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+
+// FIX: Single editIdx/editType declaration
+var editIdx  = null;
+var editType = null;
+
+// FIX: Single nav/title/render maps (no duplicate show())
+const _allTitles = {
+  overview:'Overview', bookings:'Appointments', tests:'Test Bookings',
+  orders:'Medicine Orders', prescriptions:'Prescriptions',
+  users:'Users & Logins', doctors:'Manage Doctors',
+  medicines:'Manage Medicines', labtests:'Manage Lab Tests',
+  receipts:'All Receipts', settings:'Settings', doceditor:'Doctor Schedules'
+};
+
+function show(name, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('pageTitle').textContent = _allTitles[name] || name;
+  const renders = {
+    overview      : renderOverview,
+    bookings      : renderBookings,
+    tests         : renderTests,
+    orders        : renderOrders,
+    prescriptions : renderPrescriptions,
+    users         : renderUsers,
+    doctors       : renderDoctors,
+    medicines     : renderMedicines,
+    labtests      : renderLabTests,
+    receipts      : renderReceipts,
+    settings      : loadSettings,
+    doceditor     : renderDocEditor
+  };
+  if (renders[name]) renders[name]();
+}
+
+function adminLogout() {
+  localStorage.removeItem('mc_admin');
+  localStorage.removeItem('mc_logged_in');
+  localStorage.removeItem('mc_profile');
+  window.location.href = 'login.html';
+}
+
+// FIX: closeModal also resets editType
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  editIdx  = null;
+  editType = null;
+}
+
+function fmt(d) {
+  if (!d) return '—';
+  try { return new Date(d).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+  catch(e) { return d; }
+}
+
+function readFile(input, cb) {
+  const file = input.files[0];
+  if (!file) { cb(null); return; }
+  const r = new FileReader();
+  r.onload = e => cb(e.target.result);
+  r.readAsDataURL(file);
+}
+
+function initials(name) {
+  return (name || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+}
+
+// ══════════════════════════════════════════════════════════
+//  OVERVIEW
+// ══════════════════════════════════════════════════════════
+function renderOverview() {
+  const bookings = ls('mediconnect_bookings');
+  const users    = ls('mc_users');
+  const orders   = ls('mediconnect_orders');
+  const tests    = ls('mediconnect_test_bookings');
+  const doctors  = ls('mediconnect_doctors');
+  const meds     = ls('mediconnect_medicines');
+
+  const stats = [
+    { label:'Appointments', value:bookings.length, icon:'fas fa-calendar-check', color:'#38bdf8' },
+    { label:'Users',        value:users.length,    icon:'fas fa-users',          color:'#818cf8' },
+    { label:'Med Orders',   value:orders.length,   icon:'fas fa-pills',          color:'#34d399' },
+    { label:'Test Bookings',value:tests.length,    icon:'fas fa-flask',          color:'#fbbf24' },
+    { label:'Doctors',      value:doctors.length,  icon:'fas fa-user-md',        color:'#f472b6' },
+    { label:'Medicines',    value:meds.length,     icon:'fas fa-capsules',       color:'#fb923c' },
+  ];
+  document.getElementById('statsGrid').style.gridTemplateColumns = 'repeat(6,1fr)';
+  document.getElementById('statsGrid').innerHTML = stats.map(s => `
+    <div class="stat-card">
+      <div class="s-icon"><i class="${s.icon}" style="color:${s.color}"></i></div>
+      <div class="s-label">${s.label}</div>
+      <div class="s-value" style="color:${s.color}">${s.value}</div>
+    </div>`).join('');
+
+  const activity = [];
+  bookings.slice(0,5).forEach(b => activity.push({ time:b.bookedAt||b.date||'', event:'Appointment',      user:b.name||'—', status:'success' }));
+  orders.slice(0,5).forEach(o   => activity.push({ time:o.date||'',             event:'Med Order',        user:o.name||'—', status:'success' }));
+  tests.slice(0,5).forEach(t    => activity.push({ time:t.bookedAt||'',         event:'Test: '+(t.test||''), user:t.name||'—', status:'pending' }));
+  activity.sort((a,b) => new Date(b.time) - new Date(a.time));
+
+  document.getElementById('recentActivity').innerHTML = activity.length
+    ? activity.slice(0,12).map(a => `<tr>
+        <td>${fmt(a.time)}</td><td>${a.event}</td><td>${a.user}</td>
+        <td><span class="badge-pill badge-${a.status}">${a.status}</span></td>
+      </tr>`).join('')
+    : '<tr><td colspan="4" class="empty-state"><i class="fas fa-inbox"></i>No activity yet.</td></tr>';
+}
+
+// ══════════════════════════════════════════════════════════
+//  APPOINTMENTS — FIX: correct index for delete after filter
+// ══════════════════════════════════════════════════════════
+function renderBookings() {
+  const q   = (document.getElementById('bookingSearch')?.value || '').toLowerCase();
+  const all = ls('mediconnect_bookings');
+  const rows = all.map((b,i) => ({...b, _idx:i}))
+                  .filter(b => !q || (b.name||'').toLowerCase().includes(q) || (b.doctor||'').toLowerCase().includes(q));
+  document.getElementById('bookingsTable').innerHTML = rows.length
+    ? rows.map((b,i) => `<tr>
+        <td>${i+1}</td><td>${b.name||'—'}</td><td>${b.phone||'—'}</td>
+        <td>${b.doctor||'—'}${b.clinic?`<br/><span style="font-size:.72rem;color:#64748b">${b.clinic}</span>`:''}</td>
+        <td>${fmt(b.date)}</td><td>${b.slot||'—'}</td>
+        <td><strong style="color:#4ade80">&#8377;${b.amount||59}</strong></td>
+        <td><span style="font-size:.78rem;color:#64748b">&#8377;${b.doctorFee||'—'} at clinic</span></td>
+        <td style="font-family:monospace;font-size:.72rem;color:#94a3b8">${b.paymentId||'—'}</td>
+        <td><span class="badge-pill badge-success">Confirmed</span></td>
+        <td><button class="btn-sm btn-delete" onclick="deleteRecord('mediconnect_bookings',${b._idx},renderBookings)"><i class="fas fa-trash"></i></button></td>
+      </tr>`).join('')
+    : '<tr><td colspan="11" class="empty-state"><i class="fas fa-calendar"></i>No bookings.</td></tr>';
+}
+
+// ══════════════════════════════════════════════════════════
+//  TEST BOOKINGS
+// ══════════════════════════════════════════════════════════
+function renderTests() {
+  const rows = ls('mediconnect_test_bookings');
+  document.getElementById('testsTable').innerHTML = rows.length
+    ? rows.map((t,i) => `<tr>
+        <td>${i+1}</td><td>${t.name||'—'}</td><td>${t.phone||'—'}</td>
+        <td>${t.test||'—'}</td><td>${fmt(t.date)}</td>
+        <td>${t.homeCollection ? '&#127968; Home' : '&#127973; Lab'}</td>
+        <td><strong style="color:#4ade80">&#8377;${t.amount||'—'}</strong></td>
+        <td style="font-family:monospace;font-size:.72rem;color:#94a3b8">${t.paymentId||'—'}</td>
+        <td><span class="badge-pill badge-success">Booked</span></td>
+      </tr>`).join('')
+    : '<tr><td colspan="9" class="empty-state"><i class="fas fa-vial"></i>No test bookings.</td></tr>';
+}
+
+// ══════════════════════════════════════════════════════════
+//  MEDICINE ORDERS
+// ══════════════════════════════════════════════════════════
+function renderOrders() {
+  const rows = ls('mediconnect_orders');
+  document.getElementById('ordersTable').innerHTML = rows.length
+    ? rows.map((o,i) => `<tr>
+        <td>${i+1}</td><td>${o.name||'—'}</td><td>${o.phone||'—'}</td>
+        <td>${Array.isArray(o.items) ? o.items.map(it => `${it.name}&#215;${it.qty||1}`).join(', ') : o.items||'—'}</td>
+        <td><strong style="color:#4ade80">&#8377;${o.total||'—'}</strong></td>
+        <td style="font-family:monospace;font-size:.72rem;color:#94a3b8">${o.paymentId||'—'}</td>
+        <td>${fmt(o.date)}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" class="empty-state"><i class="fas fa-box-open"></i>No orders.</td></tr>';
+}
+
+// ══════════════════════════════════════════════════════════
+//  PRESCRIPTIONS
+// ══════════════════════════════════════════════════════════
+function renderPrescriptions() {
+  const p = ls('mediconnect_prescriptions');
+  document.getElementById('prescGrid').innerHTML = p.length
+    ? p.map((pr,i) => `
+      <div class="item-card">
+        ${pr.image
+          ? `<img src="${pr.image}" style="width:100%;height:110px;border-radius:8px;object-fit:cover;margin-bottom:8px"/>`
+          : `<div style="width:100%;height:110px;border-radius:8px;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#334155;margin-bottom:8px"><i class="fas fa-file-medical-alt"></i></div>`}
+        <h4>${pr.name||'Unknown'}</h4>
+        <div class="sub">${pr.phone||'—'}</div>
+        <div class="sub">${fmt(pr.date)}</div>
+        <div class="actions">
+          <button class="btn-sm btn-delete" onclick="deleteRecord('mediconnect_prescriptions',${i},renderPrescriptions)"><i class="fas fa-trash"></i> Delete</button>
+        </div>
+      </div>`).join('')
+    : '<div class="empty-state"><i class="fas fa-file-prescription"></i>No prescriptions uploaded.</div>';
+}
+
+// ══════════════════════════════════════════════════════════
+//  USERS
+// ══════════════════════════════════════════════════════════
+function renderUsers() {
+  const users = ls('mc_users');
+  document.getElementById('usersTable').innerHTML = users.length
+    ? users.map((u,i) => `<tr>
+        <td>${i+1}</td><td>${u.name}</td><td>${u.phone||'—'}</td>
+        <td>${u.email||'—'}</td>
+        <td><span style="background:${u.googleId?'#1e3a5f':'#1a3a2a'};color:${u.googleId?'#60a5fa':'#4ade80'};padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:700;">${u.googleId?'&#128309; Google':'&#128231; Email'}</span></td>
+        <td style="font-family:monospace;font-size:.78rem;color:#94a3b8">${u.password||'(Google Login)'}</td>
+        <td>${fmt(u.joined)}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" class="empty-state"><i class="fas fa-user-slash"></i>No users.</td></tr>';
+
+  const logins = ls('mediconnect_login_log');
+  document.getElementById('loginsTable').innerHTML = logins.length
+    ? logins.map((l,i) => `<tr><td>${i+1}</td><td>${l.name}</td><td>${l.phone}</td><td>${fmt(l.time)}</td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty-state"><i class="fas fa-sign-in-alt"></i>No logins.</td></tr>';
+}
+
+// ══════════════════════════════════════════════════════════
+//  MANAGE DOCTORS
+// ══════════════════════════════════════════════════════════
+function addDoctor() {
+  const name = document.getElementById('dName').value.trim();
+  const city = document.getElementById('dCity').value.trim();
+  if (!name || !city) { alert('Name and city are required.'); return; }
+
+  readFile(document.getElementById('dPhoto'), function(photo) {
+    const doctors = ls('mediconnect_doctors');
+    doctors.unshift({
+      name, city,
+      spec      : document.getElementById('dSpec').value,
+      exp       : document.getElementById('dExp').value,
+      fee       : document.getElementById('dFee').value,
+      rating    : document.getElementById('dRating').value,
+      clinic    : document.getElementById('dClinic').value.trim(),
+      slots     : document.getElementById('dSlots').value.trim(),
+      available : document.getElementById('dAvail').value,
+      photo     : photo || '',
+      added     : new Date().toISOString()
+    });
+    lsSave('mediconnect_doctors', doctors);
+    ['dName','dCity','dExp','dFee','dRating','dClinic','dSlots'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('dPhoto').value = '';
+    renderDoctors();
+    alert('✅ Doctor added successfully!');
+  });
+}
+
+function renderDoctors() {
+  const q = (document.getElementById('docSearch')?.value || '').toLowerCase();
+  const allDocsList = ls('mediconnect_doctors');
+  const doctors = allDocsList.filter(d =>
+    !q || (d.name||'').toLowerCase().includes(q) || (d.spec||'').toLowerCase().includes(q) || (d.city||'').toLowerCase().includes(q));
+  document.getElementById('docCount').textContent = allDocsList.length;
+  document.getElementById('doctorGrid').innerHTML = doctors.length
+    ? doctors.map(d => {
+        const realIdx = allDocsList.findIndex(x => x.name === d.name && x.added === d.added);
+        return `
+        <div class="item-card">
+          <div class="item-avatar">
+            ${d.photo ? `<img src="${d.photo}" alt="${d.name}"/>` : initials(d.name)}
+          </div>
+          <h4>${d.name}</h4>
+          <div class="sub">${d.spec}</div>
+          <div class="sub" style="color:#38bdf8;margin-top:4px">${d.city} &middot; &#8377;${d.fee||'—'} &middot; &#11088;${d.rating||'—'}</div>
+          <div class="sub" style="color:${d.available==='true'?'#4ade80':'#f87171'};margin-top:2px">
+            ${d.available==='true'?'&#9679; Available':'&#9679; Not Available'}
+          </div>
+          <div class="actions">
+            <button class="btn-sm btn-edit" onclick="openEditDoctor(${realIdx})"><i class="fas fa-edit"></i> Edit</button>
+            <button class="btn-sm btn-delete" onclick="deleteRecord('mediconnect_doctors',${realIdx},renderDoctors)"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>`;
+      }).join('')
+    : '<div class="empty-state" style="grid-column:1/-1"><i class="fas fa-user-md"></i>No doctors added yet.</div>';
+}
+
+function openEditDoctor(i) {
+  editIdx  = i;
+  editType = 'doctor';
+  const d = ls('mediconnect_doctors')[i];
+  if (!d) { alert('Doctor not found. Please refresh.'); return; }
+  document.getElementById('ed-name').value          = d.name        || '';
+  document.getElementById('ed-city').value          = d.city        || '';
+  document.getElementById('ed-exp').value           = d.exp         || '';
+  document.getElementById('ed-fee').value           = d.fee         || '';
+  document.getElementById('ed-rating').value        = d.rating      || '';
+  document.getElementById('ed-spec').value          = d.spec        || '';
+  document.getElementById('ed-avail').value         = d.available   || 'true';
+  document.getElementById('ed-clinic').value        = d.clinic      || '';
+  document.getElementById('ed-slots').value         = d.slots       || '';
+  document.getElementById('ed-platform-fee').value  = d.platformFee || localStorage.getItem('mc_platform_fee') || '59';
+  const docKey = 'mc_doc_note_' + (d.name||'').replace(/\s+/g,'_');
+  document.getElementById('ed-note').value = localStorage.getItem(docKey) || localStorage.getItem('mc_platform_note') || 'Doctor fees have to be paid at the clinic.';
+  document.getElementById('ed-photo').value = '';
+
+  // FIX: Init modal calendar with unique vars
+  _modalCalYear  = new Date().getFullYear();
+  _modalCalMonth = new Date().getMonth();
+  _modalCalDoc   = d.name;
+  renderModalCal();
+
+  document.getElementById('editDoctorModal').classList.add('open');
+}
+
+function saveDoctor() {
+  if (editIdx === null) return;
+  readFile(document.getElementById('ed-photo'), function(photo) {
+    const doctors = ls('mediconnect_doctors');
+    const platFee = document.getElementById('ed-platform-fee').value;
+    const note    = document.getElementById('ed-note').value.trim();
+    const docName = document.getElementById('ed-name').value.trim();
+
+    // Save platform fee & note to localStorage keys
+    if (platFee) localStorage.setItem('mc_doc_fee_'  + docName.replace(/\s+/g,'_'), platFee);
+    if (note)    localStorage.setItem('mc_doc_note_' + docName.replace(/\s+/g,'_'), note);
+
+    doctors[editIdx] = {
+      ...doctors[editIdx],
+      name        : docName,
+      spec        : document.getElementById('ed-spec').value,
+      city        : document.getElementById('ed-city').value.trim(),
+      exp         : document.getElementById('ed-exp').value,
+      fee         : document.getElementById('ed-fee').value,
+      rating      : document.getElementById('ed-rating').value,
+      available   : document.getElementById('ed-avail').value,
+      clinic      : document.getElementById('ed-clinic').value.trim(),
+      slots       : document.getElementById('ed-slots').value.trim(),
+      platformFee : platFee,
+      photo       : photo || doctors[editIdx].photo
+    };
+    lsSave('mediconnect_doctors', doctors);
+    closeModal('editDoctorModal');
+    renderDoctors();
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  MODAL CALENDAR (used inside Edit Doctor modal) — FIX: unique IDs & vars
+// ══════════════════════════════════════════════════════════
+var _modalCalYear  = new Date().getFullYear();
+var _modalCalMonth = new Date().getMonth();
+var _modalCalDoc   = '';
+
+function modalCalChange(delta) {
+  _modalCalMonth += delta;
+  if (_modalCalMonth > 11) { _modalCalMonth = 0; _modalCalYear++; }
+  if (_modalCalMonth < 0)  { _modalCalMonth = 11; _modalCalYear--; }
+  renderModalCal();
+}
+
+function renderModalCal() {
+  const grid  = document.getElementById('modal-cal-grid');
+  const title = document.getElementById('modal-cal-title');
+  if (!grid || !_modalCalDoc) return;
+
+  const months     = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  if (title) title.textContent = months[_modalCalMonth] + ' ' + _modalCalYear;
+
+  const key        = 'mc_doc_avail_' + _modalCalDoc.replace(/\s+/g,'_');
+  const avail      = JSON.parse(localStorage.getItem(key) || '{}');
+  const today      = new Date(); today.setHours(0,0,0,0);
+  const firstDay   = new Date(_modalCalYear, _modalCalMonth, 1).getDay();
+  const daysInMonth = new Date(_modalCalYear, _modalCalMonth + 1, 0).getDate();
+
+  let html = ['Su','Mo','Tu','We','Th','Fr','Sa'].map(d =>
+    `<div style="font-size:.68rem;font-weight:700;color:#64748b;padding:4px;text-align:center;">${d}</div>`
+  ).join('');
+
+  for (let i = 0; i < firstDay; i++) html += '<div></div>';
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = _modalCalYear + '-' + String(_modalCalMonth + 1).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+    const dateObj = new Date(_modalCalYear, _modalCalMonth, day); dateObj.setHours(0,0,0,0);
+    const isPast  = dateObj < today;
+    const status  = avail[dateStr];
+
+    const bg     = status === 'available'   ? '#166534' : status === 'unavailable' ? '#7f1d1d' : '#1e293b';
+    const color  = status === 'available'   ? '#4ade80' : status === 'unavailable' ? '#f87171' : '#94a3b8';
+    const border = status === 'available'   ? '#22c55e' : status === 'unavailable' ? '#ef4444' : '#334155';
+
+    // FIX: proper string escaping in onclick
+    const onclick = isPast ? '' : `modalCalToggle('${dateStr}')`;
+    html += `<div onclick="${onclick}" style="padding:5px 2px;border-radius:6px;text-align:center;font-size:.78rem;font-weight:700;background:${bg};color:${color};border:1.5px solid ${border};cursor:${isPast?'not-allowed':'pointer'};transition:all .15s;">${day}</div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function modalCalToggle(dateStr) {
+  const key   = 'mc_doc_avail_' + _modalCalDoc.replace(/\s+/g,'_');
+  const avail = JSON.parse(localStorage.getItem(key) || '{}');
+  if (!avail[dateStr])                    avail[dateStr] = 'available';
+  else if (avail[dateStr] === 'available') avail[dateStr] = 'unavailable';
+  else                                    delete avail[dateStr];
+  localStorage.setItem(key, JSON.stringify(avail));
+  renderModalCal();
+}
+
+// ══════════════════════════════════════════════════════════
+//  MANAGE MEDICINES
+// ══════════════════════════════════════════════════════════
+function addMedicine() {
+  const name  = document.getElementById('mName').value.trim();
+  const price = document.getElementById('mPrice').value;
+  if (!name || !price) { alert('Name and price are required.'); return; }
+
+  readFile(document.getElementById('mPhoto'), function(photo) {
+    const meds = ls('mediconnect_medicines');
+    meds.unshift({
+      name, photo: photo || '',
+      brand    : document.getElementById('mBrand').value.trim(),
+      category : document.getElementById('mCategory').value,
+      price    : parseFloat(price),
+      discount : parseFloat(document.getElementById('mDiscount').value || 0),
+      stock    : parseInt(document.getElementById('mStock').value || 0),
+      desc     : document.getElementById('mDesc').value.trim(),
+      rx       : document.getElementById('mRx').value,
+      inStock  : document.getElementById('mInStock').value,
+      added    : new Date().toISOString()
+    });
+    lsSave('mediconnect_medicines', meds);
+    ['mName','mBrand','mPrice','mDiscount','mStock','mDesc'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('mPhoto').value = '';
+    renderMedicines();
+    alert('✅ Medicine added successfully!');
+  });
+}
+
+function renderMedicines() {
+  const q   = (document.getElementById('medSearch')?.value || '').toLowerCase();
+  const all = ls('mediconnect_medicines');
+  const meds = all.filter(m => !q || (m.name||'').toLowerCase().includes(q) || (m.category||'').toLowerCase().includes(q));
+  document.getElementById('medCount').textContent = all.length;
+  document.getElementById('medicinesTable').innerHTML = meds.length
+    ? meds.map(m => {
+        const realIdx  = all.findIndex(x => x.name === m.name && x.added === m.added);
+        const discPrice = m.discount ? Math.round(m.price * (1 - m.discount / 100)) : m.price;
+        return `<tr>
+          <td>${m.photo
+            ? `<img src="${m.photo}" class="img-preview"/>`
+            : '<div style="width:44px;height:44px;border-radius:8px;background:#334155;display:flex;align-items:center;justify-content:center;font-size:1.2rem">&#128138;</div>'}</td>
+          <td><strong style="color:#f1f5f9">${m.name}</strong><br/><span style="font-size:.75rem;color:#64748b">${m.brand||''}</span></td>
+          <td>${m.category||'—'}</td>
+          <td><span class="price-tag">&#8377;${discPrice}</span>${m.discount ? `<br/><span class="discount-tag">${m.discount}% off</span>` : ''}</td>
+          <td>${m.discount||0}%</td>
+          <td>${m.stock||0}</td>
+          <td>${m.rx === 'true' ? '<span class="badge-pill badge-danger">Rx</span>' : '<span class="badge-pill badge-success">OTC</span>'}</td>
+          <td style="white-space:nowrap">
+            <button class="btn-sm btn-edit" onclick="openEditMed(${realIdx})"><i class="fas fa-edit"></i> Edit</button>
+            <button class="btn-sm btn-delete" onclick="deleteRecord('mediconnect_medicines',${realIdx},renderMedicines)"><i class="fas fa-trash"></i></button>
+          </td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="8" class="empty-state"><i class="fas fa-pills"></i>No medicines added.</td></tr>';
+}
+
+function openEditMed(i) {
+  editIdx  = i;
+  editType = 'medicine';
+  const m  = ls('mediconnect_medicines')[i];
+  document.getElementById('em-name').value     = m.name     || '';
+  document.getElementById('em-brand').value    = m.brand    || '';
+  document.getElementById('em-category').value = m.category || '';
+  document.getElementById('em-price').value    = m.price    || '';
+  document.getElementById('em-discount').value = m.discount || '';
+  document.getElementById('em-stock').value    = m.stock    || '';
+  document.getElementById('em-desc').value     = m.desc     || '';
+  document.getElementById('em-rx').value       = m.rx       || 'false';
+  document.getElementById('em-instock').value  = m.inStock  || 'true';
+  document.getElementById('em-photo').value    = '';
+  document.getElementById('editMedModal').classList.add('open');
+}
+
+function saveMedicine() {
+  if (editIdx === null) return;
+  readFile(document.getElementById('em-photo'), function(photo) {
+    const meds = ls('mediconnect_medicines');
+    meds[editIdx] = {
+      ...meds[editIdx],
+      name     : document.getElementById('em-name').value.trim(),
+      brand    : document.getElementById('em-brand').value.trim(),
+      category : document.getElementById('em-category').value,
+      price    : parseFloat(document.getElementById('em-price').value) || 0,
+      discount : parseFloat(document.getElementById('em-discount').value) || 0,
+      stock    : parseInt(document.getElementById('em-stock').value) || 0,
+      desc     : document.getElementById('em-desc').value.trim(),
+      rx       : document.getElementById('em-rx').value,
+      inStock  : document.getElementById('em-instock').value,
+      photo    : photo || meds[editIdx].photo
+    };
+    lsSave('mediconnect_medicines', meds);
+    closeModal('editMedModal');
+    renderMedicines();
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  MANAGE LAB TESTS
+// ══════════════════════════════════════════════════════════
+function addLabTest() {
+  const name  = document.getElementById('ltName').value.trim();
+  const price = document.getElementById('ltPrice').value;
+  if (!name || !price) { alert('Name and price are required.'); return; }
+
+  readFile(document.getElementById('ltPhoto'), function(photo) {
+    const tests = ls('mediconnect_lab_tests');
+    tests.unshift({
+      name, photo: photo || '',
+      category : document.getElementById('ltCategory').value,
+      price    : parseFloat(price),
+      discount : parseFloat(document.getElementById('ltDiscount').value || 0),
+      report   : document.getElementById('ltReport').value.trim(),
+      home     : document.getElementById('ltHome').value,
+      desc     : document.getElementById('ltDesc').value.trim(),
+      added    : new Date().toISOString()
+    });
+    lsSave('mediconnect_lab_tests', tests);
+    ['ltName','ltPrice','ltDiscount','ltReport','ltDesc'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('ltPhoto').value = '';
+    renderLabTests();
+    alert('✅ Lab test added successfully!');
+  });
+}
+
+function renderLabTests() {
+  const q   = (document.getElementById('ltSearch')?.value || '').toLowerCase();
+  const all = ls('mediconnect_lab_tests');
+  const tests = all.filter(t => !q || (t.name||'').toLowerCase().includes(q) || (t.category||'').toLowerCase().includes(q));
+  document.getElementById('ltCount').textContent = all.length;
+  document.getElementById('labTestsTable').innerHTML = tests.length
+    ? tests.map(t => {
+        const realIdx  = all.findIndex(x => x.name === t.name && x.added === t.added);
+        const discPrice = t.discount ? Math.round(t.price * (1 - t.discount / 100)) : t.price;
+        return `<tr>
+          <td><strong style="color:#f1f5f9">${t.name}</strong></td>
+          <td>${t.category||'—'}</td>
+          <td><span class="price-tag">&#8377;${discPrice}</span>${t.discount ? `<br/><span class="discount-tag">${t.discount}% off</span>` : ''}</td>
+          <td>${t.discount||0}%</td>
+          <td>${t.report||'—'}</td>
+          <td>${t.home === 'true' ? '<span class="badge-pill badge-success">Yes</span>' : '<span class="badge-pill badge-danger">No</span>'}</td>
+          <td style="white-space:nowrap">
+            <button class="btn-sm btn-edit" onclick="openEditLt(${realIdx})"><i class="fas fa-edit"></i> Edit</button>
+            <button class="btn-sm btn-delete" onclick="deleteRecord('mediconnect_lab_tests',${realIdx},renderLabTests)"><i class="fas fa-trash"></i></button>
+          </td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="7" class="empty-state"><i class="fas fa-vial"></i>No lab tests added.</td></tr>';
+}
+
+function openEditLt(i) {
+  editIdx  = i;
+  editType = 'labtest';
+  const t  = ls('mediconnect_lab_tests')[i];
+  document.getElementById('elt-name').value     = t.name     || '';
+  document.getElementById('elt-category').value = t.category || '';
+  document.getElementById('elt-price').value    = t.price    || '';
+  document.getElementById('elt-discount').value = t.discount || '';
+  document.getElementById('elt-report').value   = t.report   || '';
+  document.getElementById('elt-home').value     = t.home     || 'true';
+  document.getElementById('elt-desc').value     = t.desc     || '';
+  document.getElementById('elt-photo').value    = '';
+  document.getElementById('editLtModal').classList.add('open');
+}
+
+function saveLabTest() {
+  if (editIdx === null) return;
+  readFile(document.getElementById('elt-photo'), function(photo) {
+    const tests = ls('mediconnect_lab_tests');
+    tests[editIdx] = {
+      ...tests[editIdx],
+      name     : document.getElementById('elt-name').value.trim(),
+      category : document.getElementById('elt-category').value,
+      price    : parseFloat(document.getElementById('elt-price').value) || 0,
+      discount : parseFloat(document.getElementById('elt-discount').value) || 0,
+      report   : document.getElementById('elt-report').value.trim(),
+      home     : document.getElementById('elt-home').value,
+      desc     : document.getElementById('elt-desc').value.trim(),
+      photo    : photo || tests[editIdx].photo
+    };
+    lsSave('mediconnect_lab_tests', tests);
+    closeModal('editLtModal');
+    renderLabTests();
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  SHARED DELETE
+// ══════════════════════════════════════════════════════════
+function deleteRecord(key, i, rerender) {
+  if (!confirm('Are you sure you want to delete this?')) return;
+  const arr = ls(key);
+  arr.splice(i, 1);
+  lsSave(key, arr);
+  rerender();
+}
+
+// ══════════════════════════════════════════════════════════
+//  RECEIPTS
+// ══════════════════════════════════════════════════════════
+function renderReceipts() {
+  const q      = (document.getElementById('receiptSearch')?.value || '').toLowerCase();
+  const filter = document.getElementById('receiptFilter')?.value || '';
+
+  const bookings = ls('mediconnect_bookings').map(b => ({
+    type:'Doctor', patient:b.name||'—', phone:b.phone||'—',
+    service:'Doctor Appointment', details:(b.doctor||'—')+(b.clinic ? ' @ '+b.clinic : ''),
+    date:b.bookedAt||b.date||'', platformFee:b.amount||59, doctorFee:b.doctorFee||'—',
+    txnId:b.paymentId||'—'
+  }));
+  const orders = ls('mediconnect_orders').map(o => ({
+    type:'Medicine', patient:o.name||'—', phone:o.phone||'—',
+    service:'Medicine Order',
+    details:Array.isArray(o.items) ? o.items.map(i => `${i.name}&#215;${i.qty||1}`).join(', ') : '—',
+    date:o.date||'', platformFee:o.total||'—', doctorFee:'N/A', txnId:o.paymentId||'—'
+  }));
+  const tests = ls('mediconnect_test_bookings').map(t => ({
+    type:'Lab Test', patient:t.name||'—', phone:t.phone||'—',
+    service:'Lab Test – '+(t.test||'—'), details:(t.category||'')+(t.homeCollection?' (Home)':' (Lab)'),
+    date:t.bookedAt||t.date||'', platformFee:t.amount||'—', doctorFee:'N/A', txnId:t.paymentId||'—'
+  }));
+
+  let all = [...bookings, ...orders, ...tests].sort((a,b) => new Date(b.date) - new Date(a.date));
+  if (q)      all = all.filter(r => (r.patient||'').toLowerCase().includes(q) || (r.txnId||'').toLowerCase().includes(q));
+  if (filter) all = all.filter(r => r.type === filter);
+
+  const colors = { Doctor:'#38bdf8', Medicine:'#4ade80', 'Lab Test':'#fbbf24' };
+  document.getElementById('receiptsTable').innerHTML = all.length
+    ? all.map((r,i) => `<tr>
+        <td>${i+1}</td><td><strong>${r.patient}</strong></td><td>${r.phone}</td>
+        <td><span class="badge-pill" style="background:${colors[r.type]||'#94a3b8'}22;color:${colors[r.type]||'#94a3b8'};border:1px solid ${colors[r.type]||'#94a3b8'}44">${r.type}</span></td>
+        <td style="font-size:.78rem;max-width:160px;">${r.details}</td>
+        <td>${fmt(r.date)}</td>
+        <td><strong style="color:#4ade80">&#8377;${r.platformFee}</strong></td>
+        <td style="color:#64748b;font-size:.8rem">${r.doctorFee !== 'N/A' ? '&#8377;'+r.doctorFee+' at clinic' : '—'}</td>
+        <td style="font-family:monospace;font-size:.72rem;color:#94a3b8">${r.txnId}</td>
+        <td><span class="badge-pill badge-success">Paid</span></td>
+      </tr>`).join('')
+    : '<tr><td colspan="10" class="empty-state"><i class="fas fa-receipt"></i>No receipts found.</td></tr>';
+}
+
+// ══════════════════════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════════════════════
+function loadSettings() {
+  const fee  = localStorage.getItem('mc_platform_fee')  || '59';
+  const note = localStorage.getItem('mc_platform_note') || 'Doctor fees have to be paid at the clinic.';
+  const feeEl  = document.getElementById('set-platform-fee');
+  const noteEl = document.getElementById('set-platform-note');
+  if (feeEl)  feeEl.value  = fee;
+  if (noteEl) noteEl.value = note;
+}
+
+function savePlatformSettings() {
+  localStorage.setItem('mc_platform_fee',  document.getElementById('set-platform-fee')?.value  || '59');
+  localStorage.setItem('mc_platform_note', document.getElementById('set-platform-note')?.value || 'Doctor fees have to be paid at the clinic.');
+  const el = document.getElementById('settings-saved');
+  if (el) { el.style.display = 'inline'; setTimeout(() => el.style.display = 'none', 2500); }
+}
+
+// ══════════════════════════════════════════════════════════
+//  DOC EDITOR SECTION CALENDAR — FIX: unique vars & IDs
+// ══════════════════════════════════════════════════════════
+var _editingDoctorKey = '';
+var _deCalYear  = new Date().getFullYear();
+var _deCalMonth = new Date().getMonth();
+var _deCalData  = {};
+
+function renderDocEditor() {
+  const grid = document.getElementById('docEditorGrid');
+  if (!grid) return;
+  const adminDocs = ls('mediconnect_doctors');
+  const DEFAULT = [
+    { name:'Dr. Arjun Sharma',  spec:'Cardiologist',     clinic:'Apollo Heart Clinic' },
+    { name:'Dr. Priya Nath',    spec:'Dermatologist',    clinic:'Skin & Glow Centre' },
+    { name:'Dr. Sunita Das',    spec:'Gynecologist',     clinic:'Motherhood Hospital' },
+    { name:'Dr. Rahul Verma',   spec:'Neurologist',      clinic:'NeuroCare Institute' },
+    { name:'Dr. Amit Roy',      spec:'Orthopedic',       clinic:'BoneCare Ortho Centre' },
+    { name:'Dr. Meena Gogoi',   spec:'Pediatrician',     clinic:'Happy Kids Clinic' },
+    { name:'Dr. Suresh Iyer',   spec:'General Physician',clinic:'City Care Clinic' },
+    { name:'Dr. Kavita Singh',  spec:'Psychiatrist',     clinic:'MindWell Centre' },
+    { name:'Dr. Biswajit Paul', spec:'ENT Specialist',   clinic:'Silchar ENT Hospital' },
+    { name:'Dr. Ananya Bose',   spec:'Ophthalmologist',  clinic:'Vision Care Eye Clinic' },
+    { name:'Dr. Rajesh Dutta',  spec:'Cardiologist',     clinic:'Heart Care Hospital' },
+    { name:'Dr. Pooja Mehta',   spec:'Dentist',          clinic:'Smile Dental Studio' },
+  ];
+  const docs = adminDocs.length ? adminDocs : DEFAULT;
+  grid.innerHTML = docs.map(d => {
+    const platFee = localStorage.getItem('mc_doc_fee_' + (d.name||'').replace(/\s+/g,'_')) || localStorage.getItem('mc_platform_fee') || '59';
+    // FIX: safe string for onclick
+    const safeName = (d.name||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const safeSpec = (d.spec||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return `<div class="item-card" style="cursor:pointer;" onclick="openDocEditor('${safeName}','${safeSpec}')">
+      <div class="item-avatar">${initials(d.name)}</div>
+      <h4>${d.name}</h4>
+      <div class="sub">${d.spec}</div>
+      <div class="sub" style="color:#38bdf8;margin-top:4px;">Fee: &#8377;${platFee}</div>
+      <div class="actions">
+        <button class="btn-sm btn-edit" onclick="event.stopPropagation();openDocEditor('${safeName}','${safeSpec}')"><i class="fas fa-calendar-alt"></i> Edit</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openDocEditor(docName, docSpec) {
+  _editingDoctorKey = docName;
+  _deCalYear  = new Date().getFullYear();
+  _deCalMonth = new Date().getMonth();
+
+  const key  = 'mc_doc_avail_' + docName.replace(/\s+/g,'_');
+  _deCalData = JSON.parse(localStorage.getItem(key) || '{}');
+
+  const panel = document.getElementById('docEditorPanel');
+  document.getElementById('docEditorTitle').textContent = '📅 ' + docName + ' — ' + docSpec;
+
+  const feeKey  = 'mc_doc_fee_'  + docName.replace(/\s+/g,'_');
+  const noteKey = 'mc_doc_note_' + docName.replace(/\s+/g,'_');
+  document.getElementById('de-fee').value  = localStorage.getItem(feeKey)  || localStorage.getItem('mc_platform_fee')  || '59';
+  document.getElementById('de-note').value = localStorage.getItem(noteKey) || localStorage.getItem('mc_platform_note') || 'Doctor fees have to be paid at the clinic.';
+
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior:'smooth' });
+  renderDeCalendar();
+}
+
+function saveDoctorFeeNote() {
+  if (!_editingDoctorKey) return;
+  const feeKey  = 'mc_doc_fee_'  + _editingDoctorKey.replace(/\s+/g,'_');
+  const noteKey = 'mc_doc_note_' + _editingDoctorKey.replace(/\s+/g,'_');
+  localStorage.setItem(feeKey,  document.getElementById('de-fee')?.value  || '59');
+  localStorage.setItem(noteKey, document.getElementById('de-note')?.value || '');
+  const el = document.getElementById('de-saved');
+  if (el) { el.style.display = 'inline'; setTimeout(() => el.style.display = 'none', 2500); }
+  renderDocEditor();
+}
+
+// FIX: renamed to deCalNav (no conflict with modal)
+function deCalNav(dir) {
+  _deCalMonth += dir;
+  if (_deCalMonth > 11) { _deCalMonth = 0; _deCalYear++; }
+  if (_deCalMonth < 0)  { _deCalMonth = 11; _deCalYear--; }
+  renderDeCalendar();
+}
+
+function renderDeCalendar() {
+  const grid    = document.getElementById('de-calendar');
+  const titleEl = document.getElementById('de-cal-title');
+  if (!grid || !titleEl) return;
+
+  const months      = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const days        = ['S','M','T','W','T','F','S'];
+  titleEl.textContent = months[_deCalMonth] + ' ' + _deCalYear;
+
+  const firstDay    = new Date(_deCalYear, _deCalMonth, 1).getDay();
+  const daysInMonth = new Date(_deCalYear, _deCalMonth + 1, 0).getDate();
+
+  let html = days.map(d => `<div style="text-align:center;font-size:.72rem;color:#64748b;padding:4px;font-weight:700;">${d}</div>`).join('');
+  for (let e = 0; e < firstDay; e++) html += '<div></div>';
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = _deCalYear + '-' + String(_deCalMonth + 1).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+    const status  = _deCalData[dateStr];
+    const bg      = status === 'available' ? '#16a34a' : status === 'unavailable' ? '#dc2626' : '#334155';
+    const color   = status === 'available' ? 'white'   : status === 'unavailable' ? 'white'   : '#94a3b8';
+    const ttip    = status === 'available' ? 'Available' : status === 'unavailable' ? 'Unavailable' : 'Default';
+    html += `<div onclick="deCalToggle('${dateStr}')" title="${ttip}" style="text-align:center;padding:6px 2px;border-radius:6px;cursor:pointer;font-size:.8rem;font-weight:700;background:${bg};color:${color};transition:all .15s;" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'">${day}</div>`;
+  }
+  grid.innerHTML = html;
+}
+
+// FIX: renamed from adminCalToggle
+function deCalToggle(dateStr) {
+  const current = _deCalData[dateStr];
+  if (!current || current === 'unavailable') {
+    _deCalData[dateStr] = 'available';
+  } else if (current === 'available') {
+    _deCalData[dateStr] = 'unavailable';
+  } else {
+    delete _deCalData[dateStr];
+  }
+  renderDeCalendar();
+}
+
+// FIX: renamed from adminCalSave
+function deCalSave() {
+  if (!_editingDoctorKey) return;
+  const key = 'mc_doc_avail_' + _editingDoctorKey.replace(/\s+/g,'_');
+  localStorage.setItem(key, JSON.stringify(_deCalData));
+  const el = document.getElementById('cal-saved');
+  if (el) { el.style.display = 'inline'; setTimeout(() => el.style.display = 'none', 2500); }
+}
+
+// FIX: renamed from adminCalReset
+function deCalReset() {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  if (!confirm('Reset all dates for ' + months[_deCalMonth] + ' ' + _deCalYear + ' to default?')) return;
+  const prefix = _deCalYear + '-' + String(_deCalMonth + 1).padStart(2,'0') + '-';
+  Object.keys(_deCalData).forEach(k => { if (k.startsWith(prefix)) delete _deCalData[k]; });
+  renderDeCalendar();
+}
+
+// ── Init ──
+renderOverview();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/admin-db-patch.js"></script>
+</body>
+</html>

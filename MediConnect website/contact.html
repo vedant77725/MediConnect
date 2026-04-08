@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact – MediConnect</title>
+  <link rel="icon" href="assets/logo.png"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <link href="css/style.css" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="index.html"><img src="assets/logo.png" alt="MediConnect"/></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="doctors.html">Doctors</a></li>
+        <li class="nav-item"><a class="nav-link" href="medicines.html">Medicines</a></li>
+        <li class="nav-item"><a class="nav-link" href="tests.html">Tests</a></li>
+        <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+        <li class="nav-item"><a class="nav-link active" href="contact.html">Contact</a></li>
+      </ul>
+      <a href="login.html" class="btn btn-nav-login nav-link"><i class="fas fa-sign-in-alt me-1"></i>Login</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1><i class="fas fa-envelope me-3"></i>Contact Us</h1>
+    <p>We're here to help. Reach out anytime.</p>
+    <div class="breadcrumb-mc">
+      <a href="index.html">Home</a><span>/</span><span class="active">Contact</span>
+    </div>
+  </div>
+</div>
+
+<section class="py-5" style="background:var(--bg-light);">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Contact Info Cards -->
+      <div class="col-md-4">
+        <div class="mc-card text-center h-100">
+          <div style="width:64px;height:64px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.5rem;color:var(--primary);">
+            <i class="fas fa-phone"></i>
+          </div>
+          <h5 class="fw-800">Call Us</h5>
+          <p class="text-muted mb-2">Available 24/7 for emergencies</p>
+          <a href="tel:+916000402613" class="text-primary fw-700 d-block">+91 6000402613</a>
+          <a href="tel:108" class="text-danger fw-700 d-block mt-1">🚑 Emergency: 108</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="mc-card text-center h-100">
+          <div style="width:64px;height:64px;border-radius:50%;background:var(--secondary-light);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.5rem;color:var(--secondary);">
+            <i class="fas fa-envelope"></i>
+          </div>
+          <h5 class="fw-800">Email Us</h5>
+          <p class="text-muted mb-2">We reply within 24 hours</p>
+          <a href="mailto:MediConnectSilachar@gmail.com" class="text-primary fw-700 d-block">MediConnectSilachar@gmail.com</a>
+          <a href="mailto:MediConnectSilachar@gmail.com" class="text-muted d-block mt-1">MediConnectSilachar@gmail.com</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="mc-card text-center h-100">
+          <div style="width:64px;height:64px;border-radius:50%;background:#fff3ed;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.5rem;color:var(--accent);">
+            <i class="fas fa-map-marker-alt"></i>
+          </div>
+          <h5 class="fw-800">Visit Us</h5>
+          <p class="text-muted mb-2">Our headquarters</p>
+          <p class="fw-700 mb-0">Diska, Joypur Rajabazar, Silchar</p>
+          <p class="text-muted small">Assam – 788107, India</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT FORM -->
+    <div class="row mt-5">
+      <div class="col-md-8 mx-auto">
+        <div class="mc-card">
+          <h4 class="fw-900 mb-4 text-center">Send Us a Message</h4>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="fw-700 mb-1">Full Name *</label>
+              <input class="form-control-mc" id="ct-name" placeholder="Your full name"/>
+            </div>
+            <div class="col-md-6">
+              <label class="fw-700 mb-1">Phone *</label>
+              <input class="form-control-mc" id="ct-phone" placeholder="+91 XXXXX XXXXX"/>
+            </div>
+            <div class="col-12">
+              <label class="fw-700 mb-1">Email</label>
+              <input class="form-control-mc" id="ct-email" placeholder="your@email.com"/>
+            </div>
+            <div class="col-12">
+              <label class="fw-700 mb-1">Subject *</label>
+              <select class="form-control-mc" id="ct-subject">
+                <option value="">Select Subject</option>
+                <option>Appointment Issue</option>
+                <option>Medicine Order Query</option>
+                <option>Lab Test Query</option>
+                <option>Payment Issue</option>
+                <option>Doctor Partnership</option>
+                <option>Lab Partnership</option>
+                <option>General Inquiry</option>
+                <option>Emergency Help</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="fw-700 mb-1">Message *</label>
+              <textarea class="form-control-mc" id="ct-message" rows="5" placeholder="Describe your query in detail..."></textarea>
+            </div>
+            <div class="col-12">
+              <button class="btn-primary-mc w-100 justify-content-center" onclick="submitContact()" style="padding:14px;font-size:1.05rem;">
+                <i class="fas fa-paper-plane me-2"></i>Send Message
+              </button>
+            </div>
+          </div>
+          <div id="contact-result" class="mt-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMERGENCY BANNER -->
+    <div class="mt-5 mc-card" style="background:linear-gradient(135deg,#e53e3e,#c53030);color:white;border:none;">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <h4 class="fw-900 mb-2">🚑 Medical Emergency?</h4>
+          <p style="opacity:.9;margin:0;">Don't wait! Call our emergency line or dial 108 immediately. We have ambulance coordination available 24/7.</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+          <a href="tel:108" class="btn btn-light fw-800 rounded-pill px-4 py-3" style="font-size:1.1rem;">
+            📞 Call 108 Now
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <img src="assets/logo.png" style="height:48px;" class="mb-3" alt="MediConnect"/>
+        <p style="color:rgba(255,255,255,.7);">India's trusted digital healthcare platform.</p>
+      </div>
+      <div class="col-md-6">
+        <h5>Quick Links</h5>
+        <ul class="list-unstyled" style="line-height:2.2;">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="doctors.html">Find Doctors</a></li>
+          <li><a href="medicines.html">Order Medicine</a></li>
+          <li><a href="tests.html">Book Tests</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 MediConnect. All Rights Reserved.</div>
+</footer>
+
+<button class="emergency-btn" onclick="window.location.href='tel:108'">
+  <i class="fas fa-ambulance"></i> Emergency
+</button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function submitContact() {
+    const name = document.getElementById('ct-name').value.trim();
+    const phone = document.getElementById('ct-phone').value.trim();
+    const subject = document.getElementById('ct-subject').value;
+    const msg = document.getElementById('ct-message').value.trim();
+    const result = document.getElementById('contact-result');
+
+    if (!name || !phone || !subject || !msg) {
+      result.innerHTML = '<div class="alert-mc-error"><i class="fas fa-exclamation-circle me-2"></i>Please fill all required fields.</div>';
+      return;
+    }
+
+    result.innerHTML = '<div class="alert-mc-success"><i class="fas fa-check-circle me-2"></i>Message sent successfully! Our team will contact you within 24 hours.</div>';
+    ['ct-name','ct-phone','ct-email','ct-message'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('ct-subject').value = '';
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+</body>
+</html>

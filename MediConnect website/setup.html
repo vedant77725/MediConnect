@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MediConnect – First Time Setup</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#e8f4fd,#d1ecf1);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .card{background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,86,179,.13);padding:40px;width:100%;max-width:560px}
+    .logo{text-align:center;margin-bottom:28px}
+    .logo h1{color:#0056b3;font-size:1.6rem;font-weight:800;margin-top:10px}
+    .logo p{color:#666;font-size:.9rem;margin-top:4px}
+    .step{display:flex;align-items:flex-start;gap:14px;padding:14px;border-radius:12px;margin-bottom:10px;background:#f8faff;border:1px solid #e0e8f8}
+    .step-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;font-weight:700}
+    .step-icon.pending{background:#e0e8f8;color:#0056b3}
+    .step-icon.done{background:#d4edda;color:#28a745}
+    .step-icon.running{background:#fff3cd;color:#856404}
+    .step-text strong{display:block;font-size:.9rem;color:#333}
+    .step-text span{font-size:.8rem;color:#888}
+    .progress-bar-wrap{background:#e0e8f8;border-radius:20px;height:8px;margin:20px 0;overflow:hidden}
+    .progress-bar-fill{height:100%;background:linear-gradient(90deg,#0056b3,#17a2b8);border-radius:20px;transition:width .5s ease;width:0%}
+    .btn-setup{width:100%;padding:14px;background:linear-gradient(90deg,#0056b3,#17a2b8);border:none;border-radius:12px;color:#fff;font-size:1rem;font-weight:700;cursor:pointer;transition:opacity .2s;display:flex;align-items:center;justify-content:center;gap:10px}
+    .btn-setup:hover{opacity:.92}
+    .btn-setup:disabled{opacity:.6;cursor:not-allowed}
+    .btn-go{width:100%;padding:14px;background:linear-gradient(90deg,#28a745,#20c997);border:none;border-radius:12px;color:#fff;font-size:1rem;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+    .summary{background:#d4edda;border:1px solid #c3e6cb;border-radius:12px;padding:16px;margin-top:16px;display:none}
+    .summary h4{color:#155724;font-size:.95rem;font-weight:700;margin-bottom:8px}
+    .summary-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .summary-item{text-align:center;background:#fff;border-radius:8px;padding:10px}
+    .summary-item .num{font-size:1.4rem;font-weight:800;color:#0056b3}
+    .summary-item .lbl{font-size:.75rem;color:#666}
+    .warn{background:#fff3cd;border:1px solid #ffc107;border-radius:10px;padding:12px 16px;font-size:.82rem;color:#856404;margin-bottom:18px}
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <img src="assets/logo.png" style="height:54px" alt="MediConnect" onerror="this.style.display='none'"/>
+    <h1>⚕ MediConnect</h1>
+    <p>First Time Setup — seeds all default data</p>
+  </div>
+
+  <div class="warn">
+    <i class="fas fa-info-circle me-1"></i>
+    Run this <strong>once</strong> to load all default doctors, medicines and lab tests into your admin dashboard. After this, manage everything from <strong>admin.html</strong>.
+  </div>
+
+  <!-- Steps -->
+  <div id="step1" class="step">
+    <div class="step-icon pending" id="icon1"><i class="fas fa-user-md"></i></div>
+    <div class="step-text"><strong>Seed Doctors</strong><span id="lbl1">12 doctors ready to load</span></div>
+  </div>
+  <div id="step2" class="step">
+    <div class="step-icon pending" id="icon2"><i class="fas fa-capsules"></i></div>
+    <div class="step-text"><strong>Seed Medicines</strong><span id="lbl2">16 medicines ready to load</span></div>
+  </div>
+  <div id="step3" class="step">
+    <div class="step-icon pending" id="icon3"><i class="fas fa-vial"></i></div>
+    <div class="step-text"><strong>Seed Lab Tests</strong><span id="lbl3">16 lab tests ready to load</span></div>
+  </div>
+
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar"></div></div>
+
+  <button class="btn-setup" id="btnSetup" onclick="runSetup()">
+    <i class="fas fa-play-circle"></i> Start Setup
+  </button>
+  <button class="btn-go" id="btnGo" onclick="window.location.href='admin.html'">
+    <i class="fas fa-crown"></i> Go to Admin Dashboard
+  </button>
+
+  <div class="summary" id="summary">
+    <h4><i class="fas fa-check-circle me-1"></i> Setup Complete!</h4>
+    <div class="summary-grid">
+      <div class="summary-item"><div class="num" id="s-doc">0</div><div class="lbl">Doctors</div></div>
+      <div class="summary-item"><div class="num" id="s-med">0</div><div class="lbl">Medicines</div></div>
+      <div class="summary-item"><div class="num" id="s-test">0</div><div class="lbl">Lab Tests</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DOCTORS = [
+  { name:'Dr. Arjun Sharma',    spec:'Cardiologist',      city:'Silchar',   exp:'12', fee:'800',  rating:'4.9', available:'true',  photo:'', added: new Date().toISOString() },
+  { name:'Dr. Priya Nath',      spec:'Dermatologist',     city:'Guwahati',  exp:'8',  fee:'600',  rating:'4.7', available:'true',  photo:'', added: new Date().toISOString() },
+  { name:'Dr. Sunita Das',      spec:'Gynecologist',      city:'Delhi',     exp:'10', fee:'900',  rating:'4.9', available:'true',  photo:'', added: new Date().toISOString() },
+  { name:'Dr. Rahul Verma',     spec:'Neurologist',       city:'Mumbai',    exp:'15', fee:'1200', rating:'4.8', available:'false', photo:'', added: new Date().toISOString() },
+  { name:'Dr. Amit Roy',        spec:'Orthopedic',        city:'Kolkata',   exp:'9',  fee:'700',  rating:'4.6', available:'true',  photo:'', added: new Date().toISOString() },
+  { name:'Dr. Meena Gogoi',     spec:'Pediatrician',      city:'Guwahati',  exp:'6',  fee:'500',  rating:'4.5', available:'true',  photo:'', added: new Date().toISOString() },
+  { name:'Dr. Suresh Iyer',     spec:'General Physician', city:'Bangalore', exp:'20', fee:'400',  rating:'4.8', available:'true',  photo:'', added: new Date().toISOString() },
+  { name:'Dr. Kavita Singh',    spec:'Psychiatrist',      city:'Delhi',     exp:'11', fee:'1000', rating:'4.7', available:'false', photo:'', added: new Date().toISOString() },
+  { name:'Dr. Biswajit Paul',   spec:'ENT Specialist',    city:'Silchar',   exp:'7',  fee:'550',  rating:'4.4', available:'true',  photo:'', added: new Date().toISOString() },
+  { name:'Dr. Ananya Bose',     spec:'Ophthalmologist',   city:'Kolkata',   exp:'13', fee:'750',  rating:'4.6', available:'true',  photo:'', added: new Date().toISOString() },
+  { name:'Dr. Rajesh Dutta',    spec:'Cardiologist',      city:'Guwahati',  exp:'18', fee:'1100', rating:'4.9', available:'true',  photo:'', added: new Date().toISOString() },
+  { name:'Dr. Pooja Mehta',     spec:'Dentist',           city:'Mumbai',    exp:'5',  fee:'450',  rating:'4.5', available:'true',  photo:'', added: new Date().toISOString() },
+];
+
+const MEDICINES = [
+  { name:'Paracetamol 500mg',   brand:'Cipla',        category:'Pain Relief',    price:25,   discount:0,  stock:500, rx:'false', inStock:'true', desc:'Fever and mild pain relief.',        photo:'', added: new Date().toISOString() },
+  { name:'Amoxicillin 250mg',   brand:'GSK',          category:'Antibiotics',    price:85,   discount:10, stock:200, rx:'true',  inStock:'true', desc:'Broad-spectrum antibiotic.',         photo:'', added: new Date().toISOString() },
+  { name:'Metformin 500mg',     brand:'Sun Pharma',   category:'Diabetes',       price:45,   discount:5,  stock:300, rx:'true',  inStock:'true', desc:'Controls blood sugar levels.',       photo:'', added: new Date().toISOString() },
+  { name:'Amlodipine 5mg',      brand:'Lupin',        category:'Blood Pressure', price:55,   discount:0,  stock:250, rx:'true',  inStock:'true', desc:'Lowers blood pressure.',             photo:'', added: new Date().toISOString() },
+  { name:'Vitamin D3 60000 IU', brand:'HealthKart',   category:'Vitamins',       price:120,  discount:15, stock:400, rx:'false', inStock:'true', desc:'Weekly vitamin D supplement.',       photo:'', added: new Date().toISOString() },
+  { name:'Omeprazole 20mg',     brand:"Dr. Reddy's",  category:'Digestive',      price:38,   discount:0,  stock:350, rx:'false', inStock:'true', desc:'Reduces stomach acid.',              photo:'', added: new Date().toISOString() },
+  { name:'Cetirizine 10mg',     brand:'Mankind',      category:'Cold & Flu',     price:22,   discount:0,  stock:450, rx:'false', inStock:'true', desc:'Antihistamine for allergies.',       photo:'', added: new Date().toISOString() },
+  { name:'Aspirin 75mg',        brand:'Bayer',        category:'Heart Care',     price:30,   discount:0,  stock:600, rx:'false', inStock:'true', desc:'Blood thinner for heart care.',      photo:'', added: new Date().toISOString() },
+  { name:'Betadine Cream 20g',  brand:'Win-Medicare', category:'Skin Care',      price:65,   discount:5,  stock:200, rx:'false', inStock:'true', desc:'Antiseptic wound cream.',            photo:'', added: new Date().toISOString() },
+  { name:'Pantoprazole 40mg',   brand:'Zydus',        category:'Digestive',      price:49,   discount:0,  stock:320, rx:'false', inStock:'true', desc:'Treats acid reflux and GERD.',       photo:'', added: new Date().toISOString() },
+  { name:'Azithromycin 500mg',  brand:'Cipla',        category:'Antibiotics',    price:95,   discount:0,  stock:180, rx:'true',  inStock:'true', desc:'Antibiotic for infections.',         photo:'', added: new Date().toISOString() },
+  { name:'Vitamin B Complex',   brand:'Himalaya',     category:'Vitamins',       price:89,   discount:10, stock:500, rx:'false', inStock:'true', desc:'Daily B-vitamin supplement.',        photo:'', added: new Date().toISOString() },
+  { name:'Dolo 650',            brand:'Micro Labs',   category:'Pain Relief',    price:30,   discount:0,  stock:700, rx:'false', inStock:'true', desc:'Fever and body ache relief.',        photo:'', added: new Date().toISOString() },
+  { name:'Liv 52 DS',           brand:'Himalaya',     category:'Digestive',      price:155,  discount:5,  stock:250, rx:'false', inStock:'true', desc:'Liver health supplement.',           photo:'', added: new Date().toISOString() },
+  { name:'Combiflam Tablet',    brand:'Sanofi',       category:'Pain Relief',    price:42,   discount:0,  stock:400, rx:'false', inStock:'true', desc:'Ibuprofen + paracetamol combo.',     photo:'', added: new Date().toISOString() },
+  { name:'Montair LC',          brand:'Cipla',        category:'Cold & Flu',     price:120,  discount:0,  stock:200, rx:'true',  inStock:'true', desc:'Allergic rhinitis treatment.',       photo:'', added: new Date().toISOString() },
+];
+
+const LAB_TESTS = [
+  { name:'Complete Blood Count (CBC)',   category:'Blood Tests', price:299,  discount:10, report:'24 Hours',  home:'true',  desc:'Checks RBC, WBC, platelets and haemoglobin.',  photo:'', added: new Date().toISOString() },
+  { name:'Blood Sugar (Fasting)',         category:'Blood Tests', price:149,  discount:0,  report:'4 Hours',   home:'true',  desc:'Measures blood glucose after fasting.',         photo:'', added: new Date().toISOString() },
+  { name:'Lipid Profile',                category:'Cardiac',     price:499,  discount:15, report:'24 Hours',  home:'true',  desc:'Checks cholesterol and triglyceride levels.',   photo:'', added: new Date().toISOString() },
+  { name:'Thyroid Profile (T3,T4,TSH)',  category:'Hormone',     price:599,  discount:10, report:'24 Hours',  home:'true',  desc:'Evaluates thyroid function comprehensively.',   photo:'', added: new Date().toISOString() },
+  { name:'Liver Function Test (LFT)',    category:'Blood Tests', price:449,  discount:10, report:'24 Hours',  home:'true',  desc:'Assesses liver health and enzyme levels.',      photo:'', added: new Date().toISOString() },
+  { name:'Kidney Function Test (KFT)',   category:'Blood Tests', price:399,  discount:0,  report:'24 Hours',  home:'true',  desc:'Checks creatinine, urea and kidney health.',    photo:'', added: new Date().toISOString() },
+  { name:'HbA1c (Diabetes)',             category:'Blood Tests', price:349,  discount:0,  report:'24 Hours',  home:'true',  desc:'3-month average blood sugar marker.',           photo:'', added: new Date().toISOString() },
+  { name:'Urine Routine Analysis',       category:'Urine',       price:149,  discount:0,  report:'4 Hours',   home:'false', desc:'Detects infections, kidney issues, glucose.',   photo:'', added: new Date().toISOString() },
+  { name:'Chest X-Ray',                  category:'Imaging',     price:499,  discount:0,  report:'2 Hours',   home:'false', desc:'Diagnoses lung, heart and rib cage conditions.',photo:'', added: new Date().toISOString() },
+  { name:'ECG (Electrocardiogram)',      category:'Cardiac',     price:349,  discount:0,  report:'1 Hour',    home:'false', desc:'Records heart electrical activity.',            photo:'', added: new Date().toISOString() },
+  { name:'Full Body Checkup',            category:'Full Body',   price:1999, discount:20, report:'48 Hours',  home:'true',  desc:'70+ parameters — blood, urine, thyroid.',       photo:'', added: new Date().toISOString() },
+  { name:'Vitamin D & B12',             category:'Blood Tests', price:699,  discount:10, report:'24 Hours',  home:'true',  desc:'Checks deficiency of essential vitamins.',      photo:'', added: new Date().toISOString() },
+  { name:'COVID-19 RT-PCR',             category:'Blood Tests', price:499,  discount:0,  report:'24 Hours',  home:'true',  desc:'Gold standard COVID-19 detection test.',        photo:'', added: new Date().toISOString() },
+  { name:'MRI Brain',                    category:'Imaging',     price:4999, discount:5,  report:'Same Day',  home:'false', desc:'Detailed imaging of brain structures.',         photo:'', added: new Date().toISOString() },
+  { name:'Dengue NS1 Antigen',          category:'Blood Tests', price:599,  discount:0,  report:'8 Hours',   home:'true',  desc:'Early detection of dengue fever.',              photo:'', added: new Date().toISOString() },
+  { name:'Pregnancy Test (Serum)',      category:'Hormone',     price:249,  discount:0,  report:'4 Hours',   home:'true',  desc:'Detects hCG hormone for pregnancy confirmation.',photo:'', added: new Date().toISOString() },
+];
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function setStep(n, state, msg) {
+  const icon = document.getElementById('icon' + n);
+  const lbl  = document.getElementById('lbl'  + n);
+  icon.className = 'step-icon ' + state;
+  if (state === 'running') icon.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  if (state === 'done')    icon.innerHTML = '<i class="fas fa-check"></i>';
+  if (msg) lbl.textContent = msg;
+}
+
+function setProgress(pct) {
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+async function runSetup() {
+  const btn = document.getElementById('btnSetup');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Setting up…';
+
+  // ── Step 1: Doctors ──
+  setStep(1, 'running', 'Loading doctors…');
+  setProgress(10);
+  await sleep(600);
+
+  // Merge with any existing admin-added doctors (don't overwrite them)
+  const existingDocs = JSON.parse(localStorage.getItem('mediconnect_doctors') || '[]');
+  const existingDocNames = existingDocs.map(d => d.name);
+  const newDocs = DOCTORS.filter(d => !existingDocNames.includes(d.name));
+  const finalDocs = [...existingDocs, ...newDocs];
+  localStorage.setItem('mediconnect_doctors', JSON.stringify(finalDocs));
+
+  setStep(1, 'done', finalDocs.length + ' doctors loaded ✓');
+  setProgress(35);
+  await sleep(500);
+
+  // ── Step 2: Medicines ──
+  setStep(2, 'running', 'Loading medicines…');
+  setProgress(40);
+  await sleep(600);
+
+  const existingMeds = JSON.parse(localStorage.getItem('mediconnect_medicines') || '[]');
+  const existingMedNames = existingMeds.map(m => m.name);
+  const newMeds = MEDICINES.filter(m => !existingMedNames.includes(m.name));
+  const finalMeds = [...existingMeds, ...newMeds];
+  localStorage.setItem('mediconnect_medicines', JSON.stringify(finalMeds));
+
+  setStep(2, 'done', finalMeds.length + ' medicines loaded ✓');
+  setProgress(70);
+  await sleep(500);
+
+  // ── Step 3: Lab Tests ──
+  setStep(3, 'running', 'Loading lab tests…');
+  setProgress(75);
+  await sleep(600);
+
+  const existingTests = JSON.parse(localStorage.getItem('mediconnect_lab_tests') || '[]');
+  const existingTestNames = existingTests.map(t => t.name);
+  const newTests = LAB_TESTS.filter(t => !existingTestNames.includes(t.name));
+  const finalTests = [...existingTests, ...newTests];
+  localStorage.setItem('mediconnect_lab_tests', JSON.stringify(finalTests));
+
+  setStep(3, 'done', finalTests.length + ' lab tests loaded ✓');
+  setProgress(100);
+  await sleep(400);
+
+  // ── Done ──
+  document.getElementById('s-doc').textContent  = finalDocs.length;
+  document.getElementById('s-med').textContent  = finalMeds.length;
+  document.getElementById('s-test').textContent = finalTests.length;
+  document.getElementById('summary').style.display = 'block';
+
+  const btnGo = document.getElementById('btnGo');
+  btnGo.style.display = 'flex';
+
+  btn.innerHTML = '<i class="fas fa-check-circle"></i> Setup Complete!';
+  btn.style.background = '#28a745';
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+</body>
+</html>
